@@ -31,9 +31,9 @@ export default {
         }
         return new Response('Not found', { status: 404, headers: corsHeaders });
       }
-
-      const query = url.searchParams.get('q') || 'english conversation';
+      const query = url.searchParams.get('q') || 'TED-Ed';
       const level = url.searchParams.get('level') || '';
+      const raw = url.searchParams.get('raw') === '1';
 
       if (!env.CHOCO_YOUTUBE_API_KEY) {
         return new Response(
@@ -43,7 +43,8 @@ export default {
       }
 
       // Build YouTube Data API v3 search URL using your hidden secret key
-      const searchQuery = level ? `${query} ${level} English` : query;
+      // When raw=1 (for educational channels like TED-Ed / National Geographic), don't append "B2 English"
+      const searchQuery = raw ? query : (level ? `${query} ${level} English` : query);
       const ytUrl = new URL('https://www.googleapis.com/youtube/v3/search');
       ytUrl.searchParams.set('part', 'snippet');
       ytUrl.searchParams.set('type', 'video');
