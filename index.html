@@ -525,7 +525,7 @@
         know: 'Know', unsure: 'Unsure',
         quizResultTitle: 'Your Level Result', recommended: 'Recommended Level',
         applyLevel: 'Use This Level', retakeQuiz: 'Retake Test',
-        searchPlaceholder: 'Keyword or YouTube URL...',
+        searchPlaceholder: 'Search anything or YouTube URL...',
         allLevels: 'All',
         showCC: 'Show CC', showTrans: 'Show Translation',
         shadowMode: 'Shadowing Mode', playNext: 'Play next sentence',
@@ -556,7 +556,7 @@
         know: 'Biết', unsure: 'Chưa chắc',
         quizResultTitle: 'Kết quả trình độ', recommended: 'Trình độ gợi ý',
         applyLevel: 'Áp dụng trình độ này', retakeQuiz: 'Làm lại bài test',
-        searchPlaceholder: 'Từ khóa hoặc link YouTube...',
+        searchPlaceholder: 'Tìm bất kỳ video nào hoặc link YouTube...',
         allLevels: 'Tất cả',
         showCC: 'Hiện phụ đề', showTrans: 'Hiện bản dịch',
         shadowMode: 'Chế độ Nhại lại (Shadowing)', playNext: 'Phát câu tiếp theo',
@@ -587,7 +587,7 @@
         know: 'La sé', unsure: 'Dudoso',
         quizResultTitle: 'Tu Resultado', recommended: 'Nivel recomendado',
         applyLevel: 'Usar este nivel', retakeQuiz: 'Repetir prueba',
-        searchPlaceholder: 'Palabra clave o URL de YouTube...',
+        searchPlaceholder: 'Busca cualquier cosa o URL de YouTube...',
         allLevels: 'Todos',
         showCC: 'Mostrar CC', showTrans: 'Mostrar traducción',
         shadowMode: 'Modo Shadowing', playNext: 'Siguiente oración',
@@ -1021,11 +1021,20 @@
       performVideoSearch();
     }
 
+    function clearSearch() {
+      state.searchQuery = '';
+      ytResults = [];
+      saveState();
+      render();
+      var input = document.getElementById('video-search-input');
+      if (input) input.focus();
+    }
+
     function renderSearchButtonsHTML() {
-      var activeLv = state.videoFilter === 'All' ? state.level : state.videoFilter;
+      var activeLv = state.videoFilter === 'All' ? 'All topics' : state.videoFilter;
       var header = '<div class="col-span-full mb-1 text-center sm:text-left">' +
         '<h3 class="font-display text-lg font-bold">Or tap a topic to search</h3>' +
-        '<p class="text-xs font-bold" style="color: var(--muted);">Instant search using your current level (' + activeLv + ')</p></div>';
+        '<p class="text-xs font-bold" style="color: var(--muted);">Search anything you want, or pick a quick topic (' + activeLv + ')</p></div>';
       var buttons = SEARCH_BUTTONS.map(function(btn) {
         return '<button onclick="searchWithTopic(\'' + btn.query + '\', \'' + btn.topic + '\')" class="sticky-note sticky-note-btn p-6 text-left w-full flex flex-col justify-between min-h-[120px]">' +
           '<div class="flex items-center justify-between gap-2 mb-2">' +
@@ -1038,12 +1047,12 @@
 
     async function fetchForYouYouTube() {
       isLoadingForYou = true;
-      var isFirstTime = state.userPrefs.length === 0;
+      var isFirstTime = !state.userPrefs || state.userPrefs.length === 0;
       var topicQuery = isFirstTime
         ? 'learn english educational lesson'
         : state.userPrefs.join(' ') + ' english';
       try {
-        var res = await fetch('/api/search?q=' + encodeURIComponent(topicQuery) + '&level=' + encodeURIComponent(state.level));
+        var res = await fetch('/api/search?q=' + encodeURIComponent(topicQuery) + '&level=' + encodeURIComponent(state.level) + '&max=9');
         if (res.ok && (res.headers.get('content-type') || '').indexOf('application/json') !== -1) {
           var data = await res.json();
           if (Array.isArray(data.videos) && data.videos.length > 0) {
@@ -1057,7 +1066,7 @@
       if (state.tab === 'videos' && state.videosView === 'recommended') {
         var grid = document.getElementById('for-you-grid');
         if (grid && forYouResults.length > 0) {
-          grid.innerHTML = forYouResults.slice(0, 3).map(renderVideoCard).join('');
+          grid.innerHTML = forYouResults.slice(0, 6).map(renderVideoCard).join('');
         }
       }
     }
@@ -1073,9 +1082,10 @@
       }
       isSearchingYT = true;
       updateVideoResultsGrid();
-      var lv = state.videoFilter === 'All' ? state.level : state.videoFilter;
+      // Only send level if user explicitly picked one (not "All")
+      var lvParam = state.videoFilter && state.videoFilter !== 'All' ? state.videoFilter : '';
       try {
-        var res = await fetch('/api/search?q=' + encodeURIComponent(q) + '&level=' + encodeURIComponent(lv));
+        var res = await fetch('/api/search?q=' + encodeURIComponent(q) + '&level=' + encodeURIComponent(lvParam) + '&max=9');
         if (res.ok && (res.headers.get('content-type') || '').indexOf('application/json') !== -1) {
           var data = await res.json();
           if (Array.isArray(data.videos)) {
@@ -1130,11 +1140,15 @@
       if (state.videosView === 'search') {
         var filterPills = ['All'].concat(LEVELS).map(function(lv) {
           var active = state.videoFilter === lv;
-          return '<button onclick="state.videoFilter=\'' + lv + '\'; if(\'' + lv + '\'!==\'All\') state.level=\'' + lv + '\'; ytResults=[]; saveState(); render();" ' +
+          return '<button onclick="state.videoFilter=\'' + lv + '\'; if(\'' + lv + '\'!==\'All\') state.level=\'' + lv + '\'; ytResults=[]; saveState(); if((state.searchQuery||\'\').trim()) performVideoSearch(); else render();" ' +
             'class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all border-2" ' +
             'style="background: ' + (active ? 'var(--primary-hover)' : 'var(--surface)') + '; color: ' + (active ? 'var(--primary-text)' : 'var(--text)') + '; border-color: ' + (active ? 'var(--primary-hover)' : 'var(--border)') + ';">' +
             (lv === 'All' ? t('allLevels') : lv) + '</button>';
         }).join('');
+
+        var clearBtn = (state.searchQuery || '').length > 0
+          ? '<button type="button" onclick="clearSearch()" aria-label="Clear search" class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold" style="background: var(--border); color: var(--text);">✕</button>'
+          : '';
 
         var gridContent = ytResults.length > 0
           ? ytResults.map(renderVideoCard).join('')
@@ -1145,20 +1159,20 @@
           '<div class="relative flex-1 flex gap-2">' +
           '<div class="relative flex-1">' +
           '<span class="absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--muted);">' + ICONS.search(18) + '</span>' +
-          '<input id="video-search-input" type="text" value="' + (state.searchQuery || '').replace(/"/g, '&quot;') + '" oninput="state.searchQuery=this.value; ytResults=[]; updateVideoResultsGrid();" onkeydown="if(event.key===\'Enter\') performVideoSearch();" placeholder="' + t('searchPlaceholder') + '" class="w-full pl-11 pr-4 py-2.5 rounded-2xl border-2 outline-none font-bold text-sm" style="background: var(--surface); border-color: var(--border); color: var(--text);" />' +
+          '<input id="video-search-input" type="text" value="' + (state.searchQuery || '').replace(/"/g, '&quot;') + '" oninput="state.searchQuery=this.value; ytResults=[]; updateVideoResultsGrid();" onkeydown="if(event.key===\'Enter\') performVideoSearch();" placeholder="' + t('searchPlaceholder') + '" class="w-full pl-11 pr-10 py-2.5 rounded-2xl border-2 outline-none font-bold text-sm" style="background: var(--surface); border-color: var(--border); color: var(--text);" />' +
+          clearBtn +
           '</div>' +
           '<button onclick="performVideoSearch()" class="choco-btn px-4 py-2.5 text-sm whitespace-nowrap">Search</button>' +
           '</div><div class="flex flex-wrap gap-1.5">' + filterPills + '</div></div>' +
           '<div id="video-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">' + gridContent + '</div></div>';
       }
 
-      // Recommended / For you view
-      var recList = forYouResults.length > 0 ? forYouResults.slice(0, 3) : VIDEOS.slice(0, 3);
-      var TOPICS = ['All', 'Daily', 'Study', 'Stories'];
-      var topicBtns = TOPICS.map(function(tp) {
-        var active = state.recTopic === tp;
-        return '<button onclick="state.recTopic=\'' + tp + '\'; saveState(); render();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" ' +
-          'style="background: ' + (active ? 'var(--primary-hover)' : 'var(--surface)') + '; color: ' + (active ? 'var(--primary-text)' : 'var(--text)') + '; border-color: ' + (active ? 'var(--primary-hover)' : 'var(--border)') + ';">' + tp + '</button>';
+      // For you view: show 6 videos, with Level pills + Shuffle
+      var recList = forYouResults.length > 0 ? forYouResults.slice(0, 6) : VIDEOS.slice(0, 6);
+      var levelBtns = LEVELS.map(function(lv) {
+        var active = state.level === lv;
+        return '<button onclick="state.level=\'' + lv + '\'; forYouResults=[]; saveState(); render(); fetchForYouYouTube();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" ' +
+          'style="background: ' + (active ? 'var(--primary-hover)' : 'var(--surface)') + '; color: ' + (active ? 'var(--primary-text)' : 'var(--text)') + '; border-color: ' + (active ? 'var(--primary-hover)' : 'var(--border)') + ';">' + lv + '</button>';
       }).join('');
 
       return '<div>' + topToggle +
@@ -1168,7 +1182,7 @@
         '<h2 class="font-display text-xl sm:text-2xl font-bold">' + forYouHeading + '</h2>' +
         '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background: var(--primary); color: var(--primary-text);">' + forYouBadge + '</span>' +
         '</div><p class="text-xs font-bold mt-0.5" style="color: var(--muted);">' + forYouSub + '</p></div>' +
-        '<div class="flex flex-wrap items-center gap-1.5">' + topicBtns +
+        '<div class="flex flex-wrap items-center gap-1.5">' + levelBtns +
         '<button onclick="state.recSeed++; forYouResults=[]; fetchForYouYouTube(); saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>' +
         resetBtnHtml + '</div></div>' +
         '<div id="for-you-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">' +
