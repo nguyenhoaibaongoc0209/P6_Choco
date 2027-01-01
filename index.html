@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choco — Videos Search Mockup</title>
-  <!-- Tailwind CSS -->
+  <title>Choco — Cozy Video Language Learning</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Fredoka & Nunito -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    /* ===== CHOCOLATE MILK THEME TOKENS ===== */
-    :root {
+    /* ===== THEME VARIABLES ===== */
+    :root,
+    [data-theme="chocolate"] {
       --bg: #F5EBE0;
       --bg-dot: #E6D5C3;
       --surface: #E6D5C3;
@@ -26,7 +25,76 @@
       --border: #D4BCA4;
       --tape-1: rgba(230, 184, 156, 0.72);
       --tape-2: rgba(212, 163, 115, 0.65);
+      --tape-3: rgba(204, 213, 174, 0.72);
       --shadow: rgba(74, 50, 34, 0.12);
+    }
+
+    [data-theme="strawberry"] {
+      --bg: #FCEEF2;
+      --bg-dot: #F4D2DD;
+      --surface: #F7D9E3;
+      --note: #FFF9FB;
+      --primary: #C85A7C;
+      --primary-hover: #9C3A59;
+      --primary-text: #FFF9FB;
+      --text: #5E2336;
+      --muted: #9E6375;
+      --border: #EBC0CE;
+      --tape-1: rgba(244, 166, 193, 0.72);
+      --tape-2: rgba(255, 214, 165, 0.72);
+      --tape-3: rgba(205, 180, 219, 0.68);
+      --shadow: rgba(94, 35, 54, 0.11);
+    }
+
+    [data-theme="matcha"] {
+      --bg: #EEF4EA;
+      --bg-dot: #D3E2CB;
+      --surface: #DCE8D5;
+      --note: #FBFDF9;
+      --primary: #5D7B52;
+      --primary-hover: #3F5736;
+      --primary-text: #FBFDF9;
+      --text: #2D3E26;
+      --muted: #6C8263;
+      --border: #C2D5B8;
+      --tape-1: rgba(163, 196, 150, 0.72);
+      --tape-2: rgba(235, 203, 154, 0.70);
+      --tape-3: rgba(190, 216, 184, 0.72);
+      --shadow: rgba(45, 62, 38, 0.11);
+    }
+
+    [data-theme="dark-cocoa"] {
+      --bg: #2B211B;
+      --bg-dot: #3B2E26;
+      --surface: #3D2F27;
+      --note: #46372E;
+      --primary: #C89B7B;
+      --primary-hover: #E0B697;
+      --primary-text: #2B211B;
+      --text: #F5E6D8;
+      --muted: #C2A898;
+      --border: #5E4A3E;
+      --tape-1: rgba(200, 155, 123, 0.55);
+      --tape-2: rgba(168, 124, 95, 0.55);
+      --tape-3: rgba(154, 173, 140, 0.50);
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="vanilla"] {
+      --bg: #FBF7EE;
+      --bg-dot: #EDE3CC;
+      --surface: #F2E8D5;
+      --note: #FFFFFF;
+      --primary: #B08968;
+      --primary-hover: #7F5539;
+      --primary-text: #FFFFFF;
+      --text: #5C4433;
+      --muted: #967B66;
+      --border: #E0D2BC;
+      --tape-1: rgba(230, 204, 178, 0.75);
+      --tape-2: rgba(242, 218, 145, 0.65);
+      --tape-3: rgba(198, 218, 202, 0.70);
+      --shadow: rgba(92, 68, 51, 0.10);
     }
 
     * { box-sizing: border-box; }
@@ -39,6 +107,7 @@
       background-size: 22px 22px;
       color: var(--text);
       min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     h1, h2, h3, .font-display {
@@ -52,29 +121,28 @@
       border-radius: 26px;
       box-shadow: 0 8px 0 var(--shadow), 0 14px 24px -10px var(--shadow);
       position: relative;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .sticky-note-btn:hover {
-      transform: translateY(-4px);
+      transform: translateY(-4px) rotate(0deg) !important;
       box-shadow: 0 12px 0 var(--shadow), 0 20px 30px -10px var(--shadow);
-      border-color: var(--primary);
     }
 
     .sticky-note-btn:active {
-      transform: translateY(2px) scale(0.99);
+      transform: translateY(2px) scale(0.99) !important;
       box-shadow: 0 4px 0 var(--shadow);
     }
 
-    /* Washi Tape Accent */
+    /* Washi Tape Strips */
     .washi-tape {
       position: absolute;
-      top: -12px;
+      top: -13px;
       left: 50%;
-      width: 92px;
-      height: 22px;
+      width: 96px;
+      height: 24px;
       border-radius: 5px;
-      transform: translateX(-50%) rotate(-1.5deg);
+      transform: translateX(-50%) rotate(-2deg);
       background-color: var(--tape-1);
       background-image: repeating-linear-gradient(
         -45deg,
@@ -85,16 +153,18 @@
       );
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
       pointer-events: none;
+      z-index: 10;
+    }
+    .washi-tape.tape-2 {
+      background-color: var(--tape-2);
+      transform: translateX(-50%) rotate(2.5deg);
+    }
+    .washi-tape.tape-3 {
+      background-color: var(--tape-3);
+      transform: translateX(-50%) rotate(-1deg);
     }
 
-    /* Surface Card */
-    .surface-card {
-      background-color: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 22px;
-    }
-
-    /* Ribbon Navigation Buttons */
+    /* Ribbon Buttons */
     .ribbon-btn {
       background-color: var(--surface);
       color: var(--text);
@@ -114,7 +184,7 @@
       box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
     }
 
-    /* Primary & Soft Buttons */
+    /* Primary Cozy Button */
     .choco-btn {
       background-color: var(--primary);
       color: var(--primary-text);
@@ -145,29 +215,86 @@
       background-color: var(--note);
     }
 
-    /* Toast animation */
+    /* Custom Select without native sharp arrow */
+    .choco-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: var(--note);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 0.75rem 2.8rem 0.75rem 1.1rem;
+      font-weight: 700;
+      width: 100%;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 3px 0 var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+    .choco-select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Soft Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* Toast */
     @keyframes popIn {
-      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
       100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
     }
-    .toast-pop { animation: popIn 0.22s ease forwards; }
+    .toast-pop { animation: popIn 0.25s ease forwards; }
 
-    /* Soft fade-in for view switches */
-    @keyframes fadeUp {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
+    /* Surface Utility */
+    .surface-card {
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 22px;
     }
-    .fade-up { animation: fadeUp 0.24s ease forwards; }
+
+    /* Center header + 2 cards vertically & horizontally on Home landing view */
+    body.home-centered {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+      padding-bottom: 1.5rem;
+    }
+    body.home-centered header {
+      position: static;
+      width: 100%;
+    }
+    body.home-centered main {
+      width: 100%;
+      padding-top: 2.25rem;
+    }
+
+    /* Subtle word highlight in CC */
+    .cc-word {
+      display: inline-block;
+      padding: 2px 6px;
+      margin: 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .cc-word:hover {
+      background-color: var(--surface);
+      transform: translateY(-1px);
+    }
   </style>
 </head>
 <body class="pb-16">
-  <!-- ===== TOP HEADER (Properly spaced, never overlaps content) ===== -->
-  <header class="w-full px-3 pt-4 sm:px-6 sm:pt-5">
+  <!-- ===== HEADER / TOP NAVIGATION RIBBON ===== -->
+  <header class="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
     <div class="max-w-6xl mx-auto surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md">
-      <!-- Chocolate Heart Logo + Level B2 Badge -->
-      <button type="button" onclick="showToast('Logo clicked — would open Home view')" class="flex items-center gap-3 group focus:outline-none">
+      <!-- Chocolate Heart Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-3 group focus:outline-none">
         <div class="w-12 h-12 flex items-center justify-center rounded-2xl transition-transform group-hover:scale-105" style="background: var(--note); border: 2px solid var(--border);">
-          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Choco Heart Chocolate Logo">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Choco Heart Chocolate Logo">
             <defs>
               <linearGradient id="heart-outer-grad" x1="20" y1="5" x2="20" y2="36" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#6B442A"/>
@@ -187,137 +314,174 @@
             <path d="M20 35.5C20 35.5 5 26.5 5 15.8C5 10.6 9.1 6.8 13.9 6.8C16.8 6.8 18.8 8.3 20 10.2C21.2 8.3 23.2 6.8 26.1 6.8C30.9 6.8 35 10.6 35 15.8C35 26.5 20 35.5 20 35.5Z" fill="#2A170C" fill-opacity="0.28"/>
             <path d="M20 34C20 34 5.5 25.3 5.5 14.9C5.5 9.9 9.4 6.2 14.1 6.2C16.9 6.2 18.8 7.7 20 9.6C21.2 7.7 23.1 6.2 25.9 6.2C30.6 6.2 34.5 9.9 34.5 14.9C34.5 25.3 20 34 20 34Z" fill="url(#heart-outer-grad)"/>
             <path d="M20 30.8C20 30.8 8.6 23.5 8.6 15.2C8.6 11.4 11.4 8.7 14.8 8.7C17 8.7 18.9 9.9 20 11.6C21.1 9.9 23 8.7 25.2 8.7C28.6 8.7 31.4 11.4 31.4 15.2C31.4 23.5 20 30.8 20 30.8Z" fill="url(#heart-inner-grad)"/>
+            <path d="M10.5 18.8C12.2 24.1 20 29.3 20 29.3C20 29.3 27.8 24.1 29.5 18.8" stroke="#3D2212" stroke-opacity="0.42" stroke-width="1.6" stroke-linecap="round"/>
             <path d="M11 14.6C11.1 12.1 12.9 10.6 15.2 10.6C16.1 10.6 16.9 10.9 17.5 11.3" stroke="url(#heart-gloss-grad)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M22.8 11.2C23.5 10.8 24.3 10.6 25.1 10.6C27.2 10.6 28.8 11.9 29.1 14.2" stroke="url(#heart-gloss-grad)" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.78"/>
             <circle cx="11.2" cy="17.2" r="1.05" fill="#FFF7EC" fill-opacity="0.58"/>
           </svg>
         </div>
         <div class="text-left leading-tight">
           <div class="font-display text-2xl font-bold tracking-wide" style="color: var(--text);">Choco</div>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold mt-0.5" style="background: var(--primary); color: var(--primary-text);">Level B2</span>
+          <div class="text-xs font-bold" style="color: var(--muted);" id="header-level-badge">Level A2</div>
         </div>
       </button>
 
       <!-- Navigation Ribbon Tabs -->
-      <nav class="flex flex-wrap items-center gap-2 sm:gap-2.5" aria-label="Main Navigation">
-        <button type="button" onclick="showToast('Previewing Videos → Search mockup')" class="ribbon-btn px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2 font-display font-semibold text-sm sm:text-base">
-          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13L14 5L23.5 13"/><path d="M7.5 11.5V21C7.5 22.1 8.4 23 9.5 23H18.5C19.6 23 20.5 22.1 20.5 21V11.5"/><rect x="11.5" y="15.5" width="5" height="7.5" rx="2"/></svg>
-          <span class="hidden sm:inline">Home</span>
-        </button>
-        <button type="button" class="ribbon-btn active px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2 font-display font-semibold text-sm sm:text-base">
-          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="21" height="16" rx="5"/><path d="M12 11L17.5 14L12 17V11Z" fill="currentColor" stroke="none"/></svg>
-          <span class="hidden sm:inline">Videos</span>
-        </button>
-        <button type="button" onclick="showToast('Select a video card to open Studio')" class="ribbon-btn px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2 font-display font-semibold text-sm sm:text-base">
-          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 15V13.5C5.5 8.8 9.3 5 14 5C18.7 5 22.5 8.8 22.5 13.5V15"/><rect x="4" y="14" width="5" height="8" rx="2.5"/><rect x="19" y="14" width="5" height="8" rx="2.5"/><path d="M14 23H18C19.7 23 21 21.7 21 20"/></svg>
-          <span class="hidden sm:inline">Studio</span>
-        </button>
-        <button type="button" onclick="showToast('Previewing Videos → Search mockup')" class="ribbon-btn px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2 font-display font-semibold text-sm sm:text-base">
-          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5.5" width="19" height="18" rx="4.5"/><path d="M9 3.5V7.5M19 3.5V7.5M4.5 10.5H23.5"/><rect x="10.5" y="14" width="7" height="6" rx="1.8" fill="currentColor" fill-opacity="0.25"/></svg>
-          <span class="hidden sm:inline">Saved</span>
-        </button>
-        <button type="button" onclick="showToast('Previewing Videos → Search mockup')" class="ribbon-btn px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2 font-display font-semibold text-sm sm:text-base">
-          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="4"/><path d="M14 4.5V6.8M14 21.2V23.5M4.5 14H6.8M21.2 14H23.5M7.3 7.3L8.9 8.9M19.1 19.1L20.7 20.7M20.7 7.3L19.1 8.9M8.9 19.1L7.3 20.7"/></svg>
-          <span class="hidden sm:inline">Settings</span>
-        </button>
-      </nav>
+      <nav class="flex flex-wrap items-center gap-2 sm:gap-2.5" id="nav-ribbon" aria-label="Main Navigation"></nav>
     </div>
   </header>
 
   <!-- ===== MAIN CONTENT ===== -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-8">
-    <!-- Sub-view Toggle: For you / Search (Search Active) -->
-    <div class="flex flex-wrap justify-center gap-3 mb-7">
-      <button type="button" id="toggle-for-you" onclick="setSubView('for-you')" class="ribbon-btn px-6 py-2.5 font-display font-bold text-base flex items-center gap-2">
-        <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5L16 11L22 13L16 15L14 21L12 15L6 13L12 11L14 5Z"/><circle cx="21" cy="21" r="2"/></svg>
-        For you
-      </button>
-      <button type="button" id="toggle-search" onclick="setSubView('search')" class="ribbon-btn active px-6 py-2.5 font-display font-bold text-base flex items-center gap-2">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16L20.5 20.5"/></svg>
-        Search
-      </button>
-    </div>
-
-    <!-- Dynamic App Container -->
-    <div id="view-container"></div>
-  </main>
+  <main id="app" class="max-w-6xl mx-auto px-3 sm:px-6 pt-7"></main>
 
   <!-- ===== TOAST NOTIFICATION ===== -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl font-bold text-sm shadow-lg whitespace-nowrap" style="background: var(--primary-hover); color: var(--primary-text);"></div>
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl font-bold text-sm shadow-lg" style="background: var(--primary-hover); color: var(--primary-text);"></div>
+
+  <!-- ===== WORD POPOVER MODAL (for CC click) ===== -->
+  <div id="word-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(45, 28, 18, 0.42);" onclick="if(event.target===this) closeWordModal()">
+    <div class="sticky-note max-w-sm w-full p-6 pt-8">
+      <div class="washi-tape"></div>
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 id="modal-word" class="font-display text-2xl font-bold">Word</h3>
+          <p id="modal-pos" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted);">noun</p>
+        </div>
+        <button onclick="closeWordModal()" class="choco-btn-soft px-3 py-1.5 text-sm">✕</button>
+      </div>
+      <div class="surface-card p-3 mb-3">
+        <div class="text-xs font-bold uppercase mb-1" style="color: var(--muted);" id="modal-def-label">Definition</div>
+        <p id="modal-def" class="text-sm font-semibold"></p>
+      </div>
+      <div class="surface-card p-3 mb-4">
+        <div class="text-xs font-bold uppercase mb-1" style="color: var(--muted);" id="modal-trans-label">Translation</div>
+        <p id="modal-trans" class="text-base font-bold" style="color: var(--primary);"></p>
+      </div>
+      <button onclick="saveWordFromModal()" class="choco-btn w-full py-2.5 text-sm flex items-center justify-center gap-2" id="modal-save-btn">
+        Save to Practice List
+      </button>
+    </div>
+  </div>
 
   <script>
     /* =========================================================
-       MOCK DATA & STATE
+       1. CUSTOM INLINE SVG ICONS
        ========================================================= */
-    const LEVELS = ['All', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-
-    const TOPIC_BUTTONS = [
-      { id: 'cafe', label: 'Cafe & Food', query: 'ordering food cafe english conversation', desc: 'Daily life & menus' },
-      { id: 'routine', label: 'Daily Routine', query: 'daily routine english vlog', desc: 'Everyday habits' },
-      { id: 'travel', label: 'Travel', query: 'travel english conversation airport hotel', desc: 'Trips & directions' },
-      { id: 'smalltalk', label: 'Small Talk', query: 'english small talk friends conversation', desc: 'Social speaking' },
-      { id: 'study', label: 'Study & Work', query: 'study tips productivity english', desc: 'School & focus' },
-      { id: 'story', label: 'Storytelling', query: 'short english story listening', desc: 'Listening flow' }
-    ];
-
-    // Simulated video results returned when clicking a topic or searching
-    const SIMULATED_RESULTS = {
-      cafe: [
-        { title: 'Ordering Coffee Like a Local', channel: 'Choco Daily', level: 'B2', duration: '3:24', variant: 0 },
-        { title: 'Cozy Bakery Conversation in English', channel: 'Cocoa Corner', level: 'B1', duration: '4:05', variant: 1 },
-        { title: 'Natural Expressions at a Restaurant', channel: 'Matcha & Words', level: 'B2', duration: '5:12', variant: 2 }
-      ],
-      routine: [
-        { title: 'A Calm Sunday Morning Routine', channel: 'Vanilla Vlog', level: 'B2', duration: '6:18', variant: 4 },
-        { title: 'Talking About Habits & Schedules', channel: 'Choco Daily', level: 'A2', duration: '3:40', variant: 0 },
-        { title: 'Evening Reset & Cozy Reflection', channel: 'Truffle Talks', level: 'B1', duration: '4:52', variant: 3 }
-      ],
-      travel: [
-        { title: 'Checking Into a Boutique Hotel', channel: 'Matcha & Words', level: 'B1', duration: '3:55', variant: 2 },
-        { title: 'Airport Conversations You Need', channel: 'Choco Daily', level: 'B2', duration: '5:30', variant: 5 },
-        { title: 'Asking for Directions Politely', channel: 'Cocoa Corner', level: 'A2', duration: '2:48', variant: 1 }
-      ],
-      smalltalk: [
-        { title: 'Easy Small Talk with New Friends', channel: 'Truffle Talks', level: 'B2', duration: '4:15', variant: 3 },
-        { title: 'Weekend Plans & Casual Phrases', channel: 'Choco Daily', level: 'B1', duration: '3:19', variant: 0 },
-        { title: 'How to Keep a Conversation Going', channel: 'Dark Cocoa Lab', level: 'C1', duration: '5:44', variant: 4 }
-      ],
-      study: [
-        { title: 'Stay Focused While Studying Alone', channel: 'Matcha & Words', level: 'B2', duration: '4:36', variant: 2 },
-        { title: 'Simple Desk Setup for Deep Work', channel: 'Vanilla Vlog', level: 'B1', duration: '3:50', variant: 4 },
-        { title: 'Productivity Tips in Natural English', channel: 'Dark Cocoa Lab', level: 'C1', duration: '6:02', variant: 5 }
-      ],
-      story: [
-        { title: 'The Rainy Bookshop Mystery', channel: 'Choco Classics', level: 'B2', duration: '5:18', variant: 3 },
-        { title: 'A Short Story About Serendipity', channel: 'Truffle Talks', level: 'C1', duration: '6:40', variant: 5 },
-        { title: 'Warm Memories from a Small Town', channel: 'Cocoa Corner', level: 'B1', duration: '4:22', variant: 1 }
-      ]
-    };
-
-    const state = {
-      subView: 'search', // 'search' | 'for-you'
-      query: '',
-      levelFilter: 'B2',
-      activeTopic: null,
-      showingResults: false,
-      results: []
-    };
-
-    /* =========================================================
-       UI HELPERS
-       ========================================================= */
-    const SEARCH_ICON = (size = 18) => `
-      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    const ICONS = {
+      home: (size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 13L14 5L23.5 13"/>
+        <path d="M7.5 11.5V21C7.5 22.1 8.4 23 9.5 23H18.5C19.6 23 20.5 22.1 20.5 21V11.5"/>
+        <rect x="11.5" y="15.5" width="5" height="7.5" rx="2"/>
+      </svg>`,
+      videos: (size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="6" width="21" height="16" rx="5"/>
+        <path d="M12 11L17.5 14L12 17V11Z" fill="currentColor" stroke="none"/>
+      </svg>`,
+      studio: (size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5.5 15V13.5C5.5 8.8 9.3 5 14 5C18.7 5 22.5 8.8 22.5 13.5V15"/>
+        <rect x="4" y="14" width="5" height="8" rx="2.5"/>
+        <rect x="19" y="14" width="5" height="8" rx="2.5"/>
+        <path d="M14 23H18C19.7 23 21 21.7 21 20"/>
+      </svg>`,
+      stamps: (size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.5" y="5.5" width="19" height="18" rx="4.5"/>
+        <path d="M9 3.5V7.5M19 3.5V7.5M4.5 10.5H23.5"/>
+        <rect x="10.5" y="14" width="7" height="6" rx="1.8" fill="currentColor" fill-opacity="0.25"/>
+      </svg>`,
+      settings: (size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="14" cy="14" r="4"/>
+        <path d="M14 4.5V6.8M14 21.2V23.5M4.5 14H6.8M21.2 14H23.5M7.3 7.3L8.9 8.9M19.1 19.1L20.7 20.7M20.7 7.3L19.1 8.9M8.9 19.1L7.3 20.7"/>
+      </svg>`,
+      arrowDown: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 9.5L12 15L17.5 9.5"/>
+      </svg>`,
+      back: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 6L9 12L15 18"/>
+      </svg>`,
+      level: (size = 42) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="28" width="11" height="13" rx="3.5"/>
+        <rect x="18.5" y="19" width="11" height="22" rx="3.5"/>
+        <rect x="31" y="9" width="11" height="32" rx="3.5"/>
+      </svg>`,
+      videoBig: (size = 42) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="10" width="36" height="28" rx="8"/>
+        <path d="M20 18.5L30.5 24L20 29.5V18.5Z" fill="currentColor" stroke="none"/>
+      </svg>`,
+      skills: (size = 42) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 6L27.5 16.5L38 20L27.5 23.5L24 34L20.5 23.5L10 20L20.5 16.5L24 6Z"/>
+        <circle cx="37" cy="36" r="4"/>
+        <circle cx="11" cy="37" r="3"/>
+      </svg>`,
+      search: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="6.5"/>
         <path d="M16 16L20.5 20.5"/>
-      </svg>
-    `;
-
-    const PLAY_ICON = (size = 20) => `
-      <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
+      </svg>`,
+      play: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
         <path d="M8 6.2C8 5.4 8.9 4.9 9.6 5.3L18.4 10.6C19.1 11 19.1 12 18.4 12.4L9.6 17.7C8.9 18.1 8 17.6 8 16.8V6.2Z"/>
-      </svg>
-    `;
+      </svg>`,
+      mic: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="4" width="6" height="11" rx="3"/>
+        <path d="M6 11.5C6 14.8 8.7 17.5 12 17.5C15.3 17.5 18 14.8 18 11.5M12 17.5V20.5"/>
+      </svg>`,
+      repeat: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 4L20 7L17 10"/>
+        <path d="M4 11V9.5C4 8.1 5.1 7 6.5 7H20"/>
+        <path d="M7 20L4 17L7 14"/>
+        <path d="M20 13V14.5C20 15.9 18.9 17 17.5 17H4"/>
+      </svg>`,
+      palette: (size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 4C8.5 4 4 8.5 4 14C4 19.5 8.5 24 14 24C15.9 24 17 22.8 17 21.3C17 20.6 16.7 20 16.3 19.5C15.9 19 15.6 18.4 15.6 17.8C15.6 16.4 16.7 15.3 18.1 15.3H20.2C22.3 15.3 24 13.6 24 11.5C24 7.3 19.5 4 14 4Z"/>
+        <circle cx="9.5" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+        <circle cx="14" cy="9.2" r="1.3" fill="currentColor" stroke="none"/>
+        <circle cx="18.5" cy="11" r="1.3" fill="currentColor" stroke="none"/>
+      </svg>`,
+      globe: (size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="14" cy="14" r="9.5"/>
+        <ellipse cx="14" cy="14" rx="4.2" ry="9.5"/>
+        <path d="M4.8 14H23.2"/>
+      </svg>`,
+      translate: (size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 8H15M10 5.5V8M13.5 8C12.5 11.8 10 15.2 6.5 17.2M8.2 11.5C9.5 13.5 11.2 15.3 13.5 16.8"/>
+        <path d="M15.5 22L19 13L22.5 22M16.8 19H21.2"/>
+      </svg>`,
+      chocoStamp: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Heart Chocolate Stamp">
+        <defs>
+          <linearGradient id="choco-stamp-base" x1="20" y1="6" x2="20" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#5C3D28"/>
+            <stop offset="100%" stop-color="#3E281A"/>
+          </linearGradient>
+          <linearGradient id="choco-stamp-face" x1="20" y1="10" x2="20" y2="31" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#9A6F50"/>
+            <stop offset="55%" stop-color="#7B5439"/>
+            <stop offset="100%" stop-color="#65432C"/>
+          </linearGradient>
+          <filter id="choco-stamp-shadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="1.8" stdDeviation="1.4" flood-color="#3E281A" flood-opacity="0.28"/>
+          </filter>
+        </defs>
+        <g filter="url(#choco-stamp-shadow)">
+          <path d="M20 35.2C18.9 35.2 5.4 26.8 5.4 15.9C5.4 10.6 9.5 6.8 14.3 6.8C17.1 6.8 19.1 8.2 20 9.8C20.9 8.2 22.9 6.8 25.7 6.8C30.5 6.8 34.6 10.6 34.6 15.9C34.6 26.8 21.1 35.2 20 35.2Z" fill="url(#choco-stamp-base)"/>
+          <path d="M20 32.1C18.9 32.1 8.2 25.1 8.2 16.2C8.2 12.1 11.1 9.5 14.6 9.5C17 9.5 18.8 10.8 20 12.6C21.2 10.8 23 9.5 25.4 9.5C28.9 9.5 31.8 12.1 31.8 16.2C31.8 25.1 21.1 32.1 20 32.1Z" fill="#4A3222"/>
+          <path d="M20 30.8C19 30.8 8.6 24.2 8.6 15.8C8.6 11.9 11.4 9.3 14.7 9.3C17 9.3 18.8 10.5 20 12.2C21.2 10.5 23 9.3 25.3 9.3C28.6 9.3 31.4 11.9 31.4 15.8C31.4 24.2 21 30.8 20 30.8Z" fill="url(#choco-stamp-face)"/>
+          <path d="M11.6 15.5C11.7 13.1 13.1 11.7 15.1 11.5" stroke="#F3E4D5" stroke-opacity="0.62" stroke-width="2" stroke-linecap="round"/>
+          <path d="M22.7 12.1C24.2 11.2 26.2 11.3 27.6 12.5" stroke="#F3E4D5" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+      </svg>`,
+      pencil: (size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18.5 5.5L22.5 9.5L10.5 21.5H6.5V17.5L18.5 5.5Z"/>
+        <path d="M15.5 8.5L19.5 12.5"/>
+      </svg>`,
+      headphones: (size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 16V13.5C6 9 9.6 5.5 14 5.5C18.4 5.5 22 9 22 13.5V16"/>
+        <rect x="4.5" y="14.5" width="4.5" height="7.5" rx="2.2"/>
+        <rect x="19" y="14.5" width="4.5" height="7.5" rx="2.2"/>
+      </svg>`,
+      sparkles: (size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 5L16 11L22 13L16 15L14 21L12 15L6 13L12 11L14 5Z"/>
+        <circle cx="21" cy="21" r="2"/>
+      </svg>`
+    };
 
+    /* Cute 16:9 SVG Thumbnail Generator (placeholder until Worker is connected) */
     function thumbSVG(variant, label) {
       const palettes = [
         ['#E8D5C4', '#6F4E37', '#FFF6EC'],
@@ -328,18 +492,399 @@
         ['#E0D6CE', '#5E4234', '#FAF6F2']
       ];
       const [bg, fg, hi] = palettes[variant % palettes.length];
-      return `
-        <svg viewBox="0 0 320 180" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
-          <rect width="320" height="180" fill="${bg}"/>
-          <circle cx="52" cy="40" r="34" fill="${hi}" fill-opacity="0.65"/>
-          <circle cx="280" cy="148" r="46" fill="${fg}" fill-opacity="0.12"/>
-          <rect x="28" y="34" width="264" height="112" rx="22" fill="${hi}" fill-opacity="0.58" stroke="${fg}" stroke-opacity="0.22" stroke-width="3"/>
-          <rect x="52" y="64" width="54" height="54" rx="14" fill="${fg}" fill-opacity="0.18"/>
-          <rect x="122" y="72" width="140" height="14" rx="7" fill="${fg}" fill-opacity="0.25"/>
-          <rect x="122" y="96" width="96" height="10" rx="5" fill="${fg}" fill-opacity="0.16"/>
-          <text x="122" y="128" fill="${fg}" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" opacity="0.82">${label}</text>
-        </svg>
-      `;
+      return `<svg viewBox="0 0 320 180" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="180" fill="${bg}"/>
+        <circle cx="52" cy="40" r="34" fill="${hi}" fill-opacity="0.65"/>
+        <circle cx="280" cy="148" r="46" fill="${fg}" fill-opacity="0.12"/>
+        <rect x="28" y="34" width="264" height="112" rx="22" fill="${hi}" fill-opacity="0.55" stroke="${fg}" stroke-opacity="0.22" stroke-width="3"/>
+        <rect x="52" y="64" width="54" height="54" rx="14" fill="${fg}" fill-opacity="0.18"/>
+        <rect x="64" y="76" width="12" height="12" rx="3" fill="${fg}" fill-opacity="0.45"/>
+        <rect x="82" y="76" width="12" height="12" rx="3" fill="${fg}" fill-opacity="0.45"/>
+        <rect x="64" y="94" width="12" height="12" rx="3" fill="${fg}" fill-opacity="0.45"/>
+        <rect x="82" y="94" width="12" height="12" rx="3" fill="${fg}" fill-opacity="0.45"/>
+        <rect x="122" y="72" width="140" height="14" rx="7" fill="${fg}" fill-opacity="0.25"/>
+        <rect x="122" y="96" width="96" height="10" rx="5" fill="${fg}" fill-opacity="0.16"/>
+        <text x="122" y="128" fill="${fg}" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" opacity="0.75">${label}</text>
+      </svg>`;
+    }
+
+    /* =========================================================
+       2. I18N (System Languages: English, Vietnamese, Spanish)
+       ========================================================= */
+    const I18N = {
+      en: {
+        home: 'Home', videos: 'Videos', studio: 'Studio', stamps: 'Saved', settings: 'Settings',
+        level: 'Level', video: 'Video', skills: 'Skills',
+        levelDesc: 'Choose or test your level', videoDesc: 'Pick or search a video', skillsDesc: 'Practice one skill solo',
+        back: 'Back',
+        chooseLevel: 'Choose your level', testLevel: 'Test your level',
+        chooseLevelHint: 'Pick one of the 6 levels below',
+        testIntro: '30 words total (5 per level A1–C2). Tap Know or Unsure.',
+        know: 'Know', unsure: 'Unsure',
+        quizResultTitle: 'Your Level Result',
+        recommended: 'Recommended Level',
+        applyLevel: 'Use This Level',
+        retakeQuiz: 'Retake Test',
+        chooseVideo: 'Choose your video', searchVideo: 'Search your video',
+        searchPlaceholder: 'Keyword or YouTube URL...',
+        openInStudio: 'Open in Studio',
+        soloSkills: 'Solo Skills Practice',
+        allLevels: 'All',
+        showCC: 'Show CC', showTrans: 'Show Translation',
+        shadowMode: 'Shadowing Mode',
+        playNext: 'Play next sentence',
+        repeat: 'Repeat',
+        micPractice: 'Mic Practice',
+        vocabTitle: 'Vocabulary (Pick 3–5 words)',
+        alreadyKnow: 'Already know',
+        grammarTitle: 'Key Grammar Structure',
+        writingTitle: 'Writing Practice',
+        writingPlaceholder: 'Write your own sentences using the words you chose...',
+        checkWriting: 'Check Writing',
+        completeLesson: 'Complete Lesson (+1 Stamp)',
+        stampsTitle: 'Saved Stamps & Calendar',
+        savedWordsTitle: 'Saved & Learned Words',
+        savedWordsHint: 'Words you save from CC or learn in Studio appear here.',
+        paragraphTitle: '7-Day Paragraph Test',
+        paragraphDesc: 'Write a short paragraph using the vocabulary words you have learned.',
+        submitParagraph: 'Check Paragraph',
+        settingsTitle: 'Cozy Settings',
+        themeLabel: 'Theme Color',
+        transLangLabel: 'Translated Language (Videos Only)',
+        sysLangLabel: 'System Language (App UI)',
+        saveToList: 'Save to Practice List',
+        definition: 'Definition', translation: 'Translation',
+        savedToast: 'Saved to your cozy list!',
+        stampEarned: 'Yum! +1 chocolate stamp added to today!',
+        levelSaved: 'Level updated to'
+      },
+      vi: {
+        home: 'Trang chủ', videos: 'Video', studio: 'Studio', stamps: 'Đã lưu', settings: 'Cài đặt',
+        level: 'Trình độ', video: 'Video', skills: 'Kỹ năng',
+        levelDesc: 'Chọn hoặc kiểm tra trình độ', videoDesc: 'Chọn hoặc tìm video', skillsDesc: 'Luyện riêng từng kỹ năng',
+        back: 'Quay lại',
+        chooseLevel: 'Chọn trình độ của bạn', testLevel: 'Kiểm tra trình độ',
+        chooseLevelHint: 'Chọn 1 trong 6 trình độ dưới đây',
+        testIntro: 'Tổng 30 từ (5 từ mỗi cấp A1–C2). Chọn Biết hoặc Chưa chắc.',
+        know: 'Biết', unsure: 'Chưa chắc',
+        quizResultTitle: 'Kết quả trình độ',
+        recommended: 'Trình độ gợi ý',
+        applyLevel: 'Áp dụng trình độ này',
+        retakeQuiz: 'Làm lại bài test',
+        chooseVideo: 'Chọn video của bạn', searchVideo: 'Tìm video của bạn',
+        searchPlaceholder: 'Từ khóa hoặc link YouTube...',
+        openInStudio: 'Mở trong Studio',
+        soloSkills: 'Luyện riêng từng kỹ năng',
+        allLevels: 'Tất cả',
+        showCC: 'Hiện phụ đề', showTrans: 'Hiện bản dịch',
+        shadowMode: 'Chế độ Nhại lại (Shadowing)',
+        playNext: 'Phát câu tiếp theo',
+        repeat: 'Nghe lại',
+        micPractice: 'Luyện nói (Mic)',
+        vocabTitle: 'Từ vựng (Chọn 3–5 từ)',
+        alreadyKnow: 'Đã biết',
+        grammarTitle: 'Cấu trúc ngữ pháp chính',
+        writingTitle: 'Luyện viết',
+        writingPlaceholder: 'Viết câu của bạn bằng những từ đã chọn...',
+        checkWriting: 'Kiểm tra câu viết',
+        completeLesson: 'Hoàn thành bài học (+1 Tem)',
+        stampsTitle: 'Tem Sô-cô-la & Lịch',
+        savedWordsTitle: 'Từ vựng đã lưu & đã học',
+        savedWordsHint: 'Các từ bạn lưu từ phụ đề hoặc học trong Studio sẽ hiện ở đây.',
+        paragraphTitle: 'Bài kiểm tra đoạn văn 7 ngày',
+        paragraphDesc: 'Viết một đoạn văn ngắn sử dụng các từ vựng bạn đã học.',
+        submitParagraph: 'Kiểm tra đoạn văn',
+        settingsTitle: 'Cài đặt Choco',
+        themeLabel: 'Màu chủ đề',
+        transLangLabel: 'Ngôn ngữ dịch (Chỉ cho video)',
+        sysLangLabel: 'Ngôn ngữ hệ thống (Giao diện)',
+        saveToList: 'Lưu vào danh sách luyện tập',
+        definition: 'Định nghĩa', translation: 'Bản dịch',
+        savedToast: 'Đã lưu vào danh sách!',
+        stampEarned: 'Ngon quá! +1 tem sô-cô-la cho hôm nay!',
+        levelSaved: 'Đã cập nhật trình độ sang'
+      },
+      es: {
+        home: 'Inicio', videos: 'Videos', studio: 'Estudio', stamps: 'Guardado', settings: 'Ajustes',
+        level: 'Nivel', video: 'Video', skills: 'Habilidades',
+        levelDesc: 'Elige o prueba tu nivel', videoDesc: 'Elige o busca un video', skillsDesc: 'Practica una habilidad',
+        back: 'Volver',
+        chooseLevel: 'Elige tu nivel', testLevel: 'Prueba tu nivel',
+        chooseLevelHint: 'Elige uno de los 6 niveles',
+        testIntro: '30 palabras (5 por nivel A1–C2). Pulsa La sé o No estoy seguro.',
+        know: 'La sé', unsure: 'Dudoso',
+        quizResultTitle: 'Tu Resultado',
+        recommended: 'Nivel recomendado',
+        applyLevel: 'Usar este nivel',
+        retakeQuiz: 'Repetir prueba',
+        chooseVideo: 'Elige tu video', searchVideo: 'Busca tu video',
+        searchPlaceholder: 'Palabra clave o URL de YouTube...',
+        openInStudio: 'Abrir en Estudio',
+        soloSkills: 'Práctica por habilidad',
+        allLevels: 'Todos',
+        showCC: 'Mostrar CC', showTrans: 'Mostrar traducción',
+        shadowMode: 'Modo Shadowing',
+        playNext: 'Siguiente oración',
+        repeat: 'Repetir',
+        micPractice: 'Practicar Mic',
+        vocabTitle: 'Vocabulario (Elige 3–5)',
+        alreadyKnow: 'Ya la sé',
+        grammarTitle: 'Estructura gramatical',
+        writingTitle: 'Práctica de escritura',
+        writingPlaceholder: 'Escribe tus propias oraciones...',
+        checkWriting: 'Revisar texto',
+        completeLesson: 'Completar lección (+1 Sello)',
+        stampsTitle: 'Sellos y Calendario',
+        savedWordsTitle: 'Palabras guardadas y aprendidas',
+        savedWordsHint: 'Las palabras que guardes del CC o aprendas aparecerán aquí.',
+        paragraphTitle: 'Prueba de párrafo (7 días)',
+        paragraphDesc: 'Escribe un párrafo corto usando el vocabulario aprendido.',
+        submitParagraph: 'Revisar párrafo',
+        settingsTitle: 'Ajustes de Choco',
+        themeLabel: 'Color del tema',
+        transLangLabel: 'Idioma de traducción (Solo videos)',
+        sysLangLabel: 'Idioma del sistema (App)',
+        saveToList: 'Guardar en mi lista',
+        definition: 'Definición', translation: 'Traducción',
+        savedToast: '¡Guardado en tu lista!',
+        stampEarned: '¡Yum! +1 sello de chocolate para hoy!',
+        levelSaved: 'Nivel cambiado a'
+      }
+    };
+
+    const t = (key) => (I18N[state.sysLang] || I18N.en)[key] || I18N.en[key] || key;
+
+    /* =========================================================
+       3. MOCK CONTENT: 30-Word Test & Video Library
+       ========================================================= */
+    const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+    const QUIZ_WORDS = [
+      { level: 'A1', word: 'morning', hint: 'Early part of the day' },
+      { level: 'A1', word: 'coffee', hint: 'A warm brown morning drink' },
+      { level: 'A1', word: 'happy', hint: 'Feeling good and smiling' },
+      { level: 'A1', word: 'friend', hint: 'Someone you like and trust' },
+      { level: 'A1', word: 'school', hint: 'A place where you learn' },
+      { level: 'A2', word: 'weather', hint: 'Rain, sun, wind, or snow' },
+      { level: 'A2', word: 'borrow', hint: 'Take something and return it later' },
+      { level: 'A2', word: 'journey', hint: 'Traveling from one place to another' },
+      { level: 'A2', word: 'excited', hint: 'Very eager and happy about something' },
+      { level: 'A2', word: 'healthy', hint: 'Good for your body' },
+      { level: 'B1', word: 'improve', hint: 'Make something better' },
+      { level: 'B1', word: 'confident', hint: 'Sure of your own ability' },
+      { level: 'B1', word: 'routine', hint: 'Things you do regularly' },
+      { level: 'B1', word: 'curious', hint: 'Wanting to know more' },
+      { level: 'B1', word: 'advice', hint: 'Helpful ideas given to someone' },
+      { level: 'B2', word: 'efficient', hint: 'Working well without wasting time' },
+      { level: 'B2', word: 'perspective', hint: 'A particular way of seeing things' },
+      { level: 'B2', word: 'adapt', hint: 'Adjust to new conditions' },
+      { level: 'B2', word: 'reliable', hint: 'Able to be trusted consistently' },
+      { level: 'B2', word: 'overcome', hint: 'Succeed in dealing with a problem' },
+      { level: 'C1', word: 'resilient', hint: 'Able to recover quickly from hardship' },
+      { level: 'C1', word: 'subtle', hint: 'Delicate and not immediately obvious' },
+      { level: 'C1', word: 'eloquent', hint: 'Fluent and persuasive in speaking' },
+      { level: 'C1', word: 'ambiguity', hint: 'Being open to more than one meaning' },
+      { level: 'C1', word: 'pragmatic', hint: 'Dealing with things sensibly and practically' },
+      { level: 'C2', word: 'ephemeral', hint: 'Lasting for a very short time' },
+      { level: 'C2', word: 'ubiquitous', hint: 'Present and found everywhere' },
+      { level: 'C2', word: 'mellifluous', hint: 'Sweet and musical to hear' },
+      { level: 'C2', word: 'serendipity', hint: 'Finding good things by happy chance' },
+      { level: 'C2', word: 'fastidious', hint: 'Very attentive to accuracy and detail' }
+    ];
+
+    const TRANS_LANG_NAMES = {
+      vi: 'Vietnamese', en: 'English', ja: 'Japanese', ko: 'Korean', es: 'Spanish', fr: 'French'
+    };
+
+    const VIDEOS = [
+      {
+        id: 'h_Y7-tA2x-c', level: 'A1', duration: 'YouTube', variant: 0, topic: 'Daily', isYouTube: true,
+        title: 'Ordering Coffee & Food in English',
+        channel: 'Speak English With Vanessa',
+        thumbnailUrl: 'https://img.youtube.com/vi/h_Y7-tA2x-c/hqdefault.jpg',
+        videoUrl: 'https://www.youtube.com/embed/h_Y7-tA2x-c',
+        grammar: {
+          pattern: 'Can I have + [noun], please?',
+          desc: 'Use this polite pattern to order food or drinks in a cafe.',
+          example: 'Can I have a warm chocolate milk, please?'
+        },
+        sentences: [
+          { en: 'Good morning! Can I have a warm chocolate milk, please?', trans: { vi: 'Chào buổi sáng! Cho tôi một ly sữa sô-cô-la ấm nhé?', ja: 'おはようございます！温かいチョコレートミルクをお願いします。', ko: '좋은 아침이에요! 따뜻한 초코우유 한 잔 주세요.', es: '¡Buenos días! ¿Me da una leche con chocolate tibia, por favor?', fr: 'Bonjour ! Puis-je avoir un chocolat chaud, s’il vous plaît ?', en: 'Good morning! Can I have a warm chocolate milk, please?' } },
+          { en: 'Sure! Would you like it for here or to go?', trans: { vi: 'Được chứ! Bạn muốn uống ở đây hay mang đi?', ja: 'かしこまりました！店内でお召し上がりですか？', ko: '네! 여기서 드시겠어요, 가져가시겠어요?', es: '¡Claro! ¿Lo quiere para tomar aquí o para llevar?', fr: 'Bien sûr ! Sur place ou à emporter ?', en: 'Sure! Would you like it for here or to go?' } },
+          { en: 'For here, please. Thank you so much!', trans: { vi: 'Uống ở đây ạ. Cảm ơn bạn nhiều lắm!', ja: '店内でお願いします。ありがとうございます！', ko: '여기서 마실게요. 정말 감사합니다!', es: 'Para tomar aquí, por favor. ¡Muchas gracias!', fr: 'Sur place, s’il vous plaît. Merci beaucoup !', en: 'For here, please. Thank you so much!' } }
+        ],
+        vocab: [
+          { word: 'morning', pos: 'noun', def: 'The early part of the day before noon.', trans: { vi: 'buổi sáng', ja: '朝', ko: '아침', es: 'mañana', fr: 'matin', en: 'morning' } },
+          { word: 'warm', pos: 'adj', def: 'Comfortably hot, not too hot.', trans: { vi: 'ấm áp', ja: '温かい', ko: '따뜻한', es: 'tibio', fr: 'tiède', en: 'warm' } },
+          { word: 'please', pos: 'adv', def: 'A polite word used when asking for something.', trans: { vi: 'làm ơn / nhé', ja: 'お願いします', ko: '제발 / 주세요', es: 'por favor', fr: 's’il vous plaît', en: 'please' } },
+          { word: 'chocolate', pos: 'noun', def: 'A sweet brown treat made from cacao beans.', trans: { vi: 'sô-cô-la', ja: 'チョコレート', ko: '초콜릿', es: 'chocolate', fr: 'chocolat', en: 'chocolate' } }
+        ]
+      },
+      {
+        id: 'Q4gX8x2M8iA', level: 'A2', duration: 'YouTube', variant: 1, topic: 'Daily', isYouTube: true,
+        title: 'Daily Routine English Conversation',
+        channel: 'BBC Learning English',
+        thumbnailUrl: 'https://img.youtube.com/vi/Q4gX8x2M8iA/hqdefault.jpg',
+        videoUrl: 'https://www.youtube.com/embed/Q4gX8x2M8iA',
+        grammar: {
+          pattern: 'Usually + [verb] when [clause]',
+          desc: 'Talk about habits that happen in a certain situation.',
+          example: 'I usually listen to soft music when it rains.'
+        },
+        sentences: [
+          { en: 'Whenever it rains, I love making a cozy study corner.', trans: { vi: 'Mỗi khi trời mưa, mình rất thích tạo một góc học tập ấm cúng.', ja: '雨が降ると、いつも居心地のいい勉強スペースを作ります。', ko: '비가 올 때마다 아늑한 공부 공간을 만드는 걸 좋아해요.', es: 'Siempre que llueve, me encanta hacer un rincón acogedor.', fr: 'Quand il pleut, j’adore créer un coin d’étude cosy.', en: 'Whenever it rains, I love making a cozy study corner.' } },
+          { en: 'First, I write down three simple goals for the afternoon.', trans: { vi: 'Đầu tiên, mình viết ra ba mục tiêu đơn giản cho buổi chiều.', ja: 'まず、午後のための3つのシンプルな目標を書きます。', ko: '먼저 오후를 위한 세 가지 간단한 목표를 적어요.', es: 'Primero, escribo tres metas simples para la tarde.', fr: 'D’abord, j’écris trois objectifs simples pour l’après-midi.', en: 'First, I write down three simple goals for the afternoon.' } },
+          { en: 'Then I watch a short video and repeat every sentence.', trans: { vi: 'Sau đó mình xem một video ngắn và lặp lại từng câu.', ja: 'それから短い動画を見て、すべての文を繰り返します。', ko: '그런 다음 짧은 영상을 보고 모든 문장을 따라 해요.', es: 'Luego veo un video corto y repito cada oración.', fr: 'Ensuite je regarde une courte vidéo et je répète chaque phrase.', en: 'Then I watch a short video and repeat every sentence.' } }
+        ],
+        vocab: [
+          { word: 'cozy', pos: 'adj', def: 'Giving a feeling of comfort, warmth, and relaxation.', trans: { vi: 'ấm cúng', ja: '居心地の良い', ko: '아늑한', es: 'acogedor', fr: 'cosy', en: 'cozy' } },
+          { word: 'goal', pos: 'noun', def: 'Something you want to achieve.', trans: { vi: 'mục tiêu', ja: '目標', ko: '목표', es: 'meta', fr: 'objectif', en: 'goal' } },
+          { word: 'repeat', pos: 'verb', def: 'To say or do something again.', trans: { vi: 'lặp lại', ja: '繰り返す', ko: '반복하다', es: 'repetir', fr: 'répéter', en: 'repeat' } },
+          { word: 'simple', pos: 'adj', def: 'Easy to understand or do.', trans: { vi: 'đơn giản', ja: '簡単な', ko: '간단한', es: 'simple', fr: 'simple', en: 'simple' } }
+        ]
+      },
+      {
+        id: 'jul2urOnS_8', level: 'B1', duration: 'YouTube', variant: 2, topic: 'Study', isYouTube: true,
+        title: 'How to Think in English & Build Habits',
+        channel: 'English with Lucy',
+        thumbnailUrl: 'https://img.youtube.com/vi/jul2urOnS_8/hqdefault.jpg',
+        videoUrl: 'https://www.youtube.com/embed/jul2urOnS_8',
+        grammar: {
+          pattern: 'It is easier to [verb] if you [clause]',
+          desc: 'Give practical advice by connecting a result with a condition.',
+          example: 'It is easier to learn if you practice five minutes daily.'
+        },
+        sentences: [
+          { en: 'Small habits are much easier to keep than huge plans.', trans: { vi: 'Những thói quen nhỏ dễ duy trì hơn nhiều so với kế hoạch lớn.', ja: '小さな習慣は大きな計画よりもずっと続けやすいです。', ko: '작은 습관은 거대한 계획보다 훨씬 지키기 쉬워요.', es: 'Los hábitos pequeños son más fáciles de mantener que los planes grandes.', fr: 'Les petites habitudes sont plus faciles à garder que les grands plans.', en: 'Small habits are much easier to keep than huge plans.' } },
+          { en: 'Try attaching your new routine to something you already enjoy.', trans: { vi: 'Hãy thử gắn thói quen mới với điều bạn vốn đã thích.', ja: '新しい習慣をすでに楽しんでいることに結びつけてみましょう。', ko: '새로운 습관을 이미 좋아하는 일에 연결해 보세요.', es: 'Intenta unir tu nueva rutina a algo que ya disfrutas.', fr: 'Essayez d’associer votre nouvelle routine à quelque chose que vous aimez déjà.', en: 'Try attaching your new routine to something you already enjoy.' } },
+          { en: 'Consistency will slowly boost your confidence every single week.', trans: { vi: 'Sự kiên trì sẽ từ từ nâng cao sự tự tin của bạn mỗi tuần.', ja: '継続することで、毎週少しずつ自信がついていきます。', ko: '꾸준함은 매주 조금씩 자신감을 키워 줄 거예요.', es: 'La constancia aumentará tu confianza poco a poco cada semana.', fr: 'La régularité renforcera doucement votre confiance chaque semaine.', en: 'Consistency will slowly boost your confidence every single week.' } }
+        ],
+        vocab: [
+          { word: 'habit', pos: 'noun', def: 'A regular tendency or practice.', trans: { vi: 'thói quen', ja: '習慣', ko: '습관', es: 'hábito', fr: 'habitude', en: 'habit' } },
+          { word: 'routine', pos: 'noun', def: 'A sequence of actions regularly followed.', trans: { vi: 'lịch trình thường ngày', ja: 'ルーティン', ko: '일과', es: 'rutina', fr: 'routine', en: 'routine' } },
+          { word: 'confidence', pos: 'noun', def: 'Belief in your own abilities.', trans: { vi: 'sự tự tin', ja: '自信', ko: '자신감', es: 'confianza', fr: 'confiance', en: 'confidence' } },
+          { word: 'boost', pos: 'verb', def: 'Help or encourage something to increase.', trans: { vi: 'thúc đẩy / tăng cường', ja: '高める', ko: '높이다', es: 'impulsar', fr: 'booster', en: 'boost' } }
+        ]
+      },
+      {
+        id: 'tQ03T9-t5f0', level: 'B2', duration: 'YouTube', variant: 3, topic: 'Stories', isYouTube: true,
+        title: 'Storytelling & Natural Conversation',
+        channel: 'TED-Ed',
+        thumbnailUrl: 'https://img.youtube.com/vi/tQ03T9-t5f0/hqdefault.jpg',
+        videoUrl: 'https://www.youtube.com/embed/tQ03T9-t5f0',
+        grammar: {
+          pattern: 'Not only [A], but also [B]',
+          desc: 'Emphasize two connected ideas in a smooth sentence.',
+          example: 'Stories not only entertain us, but also help us remember words.'
+        },
+        sentences: [
+          { en: 'A memorable story connects an idea to a real feeling.', trans: { vi: 'Một câu chuyện đáng nhớ gắn kết ý tưởng với cảm xúc thật.', ja: '記憶に残る物語は、アイデアと本物の感情を結びつけます。', ko: '기억에 남는 이야기는 아이디어와 진실한 감정을 연결합니다.', es: 'Una historia memorable conecta una idea con un sentimiento real.', fr: 'Une histoire mémorable relie une idée à une vraie émotion.', en: 'A memorable story connects an idea to a real feeling.' } },
+          { en: 'This perspective makes vocabulary stick without stressful memorization.', trans: { vi: 'Góc nhìn này giúp từ vựng đọng lại mà không cần học vẹt căng thẳng.', ja: 'この視点のおかげで、無理に暗記しなくても語彙が定着します。', ko: '이런 관점은 스트레스 없이 어휘가 오래 남게 해 줘요.', es: 'Esta perspectiva hace que el vocabulario se quede sin estrés.', fr: 'Cette perspective permet de retenir le vocabulaire sans stress.', en: 'This perspective makes vocabulary stick without stressful memorization.' } }
+        ],
+        vocab: [
+          { word: 'memorable', pos: 'adj', def: 'Worth remembering or easily remembered.', trans: { vi: 'đáng nhớ', ja: '記憶に残る', ko: '기억에 남는', es: 'memorable', fr: 'mémorable', en: 'memorable' } },
+          { word: 'perspective', pos: 'noun', def: 'A particular attitude toward or way of regarding something.', trans: { vi: 'góc nhìn', ja: '視点', ko: '관점', es: 'perspectiva', fr: 'perspective', en: 'perspective' } },
+          { word: 'adapt', pos: 'verb', def: 'Adjust to new conditions or ideas.', trans: { vi: 'thích nghi', ja: '適応する', ko: '적응하다', es: 'adaptar', fr: 'adapter', en: 'adapt' } }
+        ]
+      },
+      {
+        id: '3Q23uL5vF5k', level: 'C1', duration: 'YouTube', variant: 4, topic: 'Stories', isYouTube: true,
+        title: 'The Art of Subtle English Humor',
+        channel: 'BBC Learning English',
+        thumbnailUrl: 'https://img.youtube.com/vi/3Q23uL5vF5k/hqdefault.jpg',
+        videoUrl: 'https://www.youtube.com/embed/3Q23uL5vF5k',
+        grammar: {
+          pattern: 'Had I known..., I would have...',
+          desc: 'An inverted third conditional for formal or expressive reflection.',
+          example: 'Had I known the nuance earlier, I would have smiled right away.'
+        },
+        sentences: [
+          { en: 'Subtle humor relies on timing, tone, and shared context.', trans: { vi: 'Sự hài hước tinh tế dựa vào nhịp điệu, giọng điệu và ngữ cảnh chung.', ja: 'さりげないユーモアは、タイミング、トーン、共有された文脈に依存します。', ko: '미묘한 유머는 타이밍과 어조, 공유된 맥락에 달려 있어요.', es: 'El humor sutil depende del ritmo, el tono y el contexto compartido.', fr: 'L’humour subtil repose sur le rythme, le ton et le contexte partagé.', en: 'Subtle humor relies on timing, tone, and shared context.' } },
+          { en: 'An eloquent speaker knows when a gentle pause says more.', trans: { vi: 'Một người nói lưu loát biết khi nào một khoảng lặng nhẹ nhàng nói lên nhiều điều hơn.', ja: '雄弁な話し手は、穏やかな間がより多くを語る瞬間を知っています。', ko: '유창한 화자는 부드러운 멈춤이 더 많은 것을 말하는 순간을 압니다.', es: 'Un orador elocuente sabe cuándo una pausa douce dice más.', fr: 'Un orateur éloquent sait quand une pause douce en dit plus.', en: 'An eloquent speaker knows when a gentle pause says more.' } }
+        ],
+        vocab: [
+          { word: 'subtle', pos: 'adj', def: 'So delicate or precise as to be difficult to analyze.', trans: { vi: 'tinh tế', ja: '微妙な / さりげない', ko: '미묘한', es: 'sutil', fr: 'subtil', en: 'subtle' } },
+          { word: 'eloquent', pos: 'adj', def: 'Fluent or persuasive in speaking or writing.', trans: { vi: 'lưu loát / hùng biện', ja: '雄弁な', ko: '유창한', es: 'elocuente', fr: 'éloquent', en: 'eloquent' } },
+          { word: 'resilient', pos: 'adj', def: 'Able to withstand or recover quickly from difficulty.', trans: { vi: 'kiên cường', ja: '回復力のある', ko: '회복력 있는', es: 'resiliente', fr: 'résilient', en: 'resilient' } }
+        ]
+      },
+      {
+        id: 'eIho2S0ZahI', level: 'C2', duration: 'YouTube', variant: 5, topic: 'Study', isYouTube: true,
+        title: 'How to Speak So People Want to Listen',
+        channel: 'TED',
+        thumbnailUrl: 'https://img.youtube.com/vi/eIho2S0ZahI/hqdefault.jpg',
+        videoUrl: 'https://www.youtube.com/embed/eIho2S0ZahI',
+        grammar: {
+          pattern: 'Seldom do we [verb]...',
+          desc: 'Use negative inversion at the start of a sentence for literary elegance.',
+          example: 'Seldom do we notice the quiet beauty of an ordinary morning.'
+        },
+        sentences: [
+          { en: 'Seldom do we appreciate how ephemeral a quiet morning truly is.', trans: { vi: 'Hiếm khi chúng ta trân trọng việc một buổi sáng yên bình thực sự phù du đến thế nào.', ja: '静かな朝がどれほど儚いものか、私たちが気づくことは滅多にありません。', ko: '조용한 아침이 얼마나 덧없는지 우리는 좀처럼 깨닫지 못합니다.', es: 'Rara vez apreciamos lo efímera que es una mañana tranquila.', fr: 'Rarement nous apprécions combien un matin calme est éphémère.', en: 'Seldom do we appreciate how ephemeral a quiet morning truly is.' } },
+          { en: 'Yet serendipity often arrives when our minds are open and calm.', trans: { vi: 'Thế nhưng những điều tình cờ tốt đẹp thường đến khi tâm trí ta cởi mở và bình yên.', ja: 'それでも、心が穏やかで開かれているときに幸運な偶然は訪れます。', ko: '하지만 마음이 열려 있고 차분할 때 뜻밖의 행운이 찾아오곤 해요.', es: 'Sin embargo, la serendipia llega cuando la mente está calma y abierta.', fr: 'Pourtant, la sérendipité arrive souvent quand notre esprit est calme et ouvert.', en: 'Yet serendipity often arrives when our minds are open and calm.' } }
+        ],
+        vocab: [
+          { word: 'ephemeral', pos: 'adj', def: 'Lasting for a very short time.', trans: { vi: 'phù du / ngắn ngủi', ja: '儚い', ko: '덧없는', es: 'efímero', fr: 'éphémère', en: 'ephemeral' } },
+          { word: 'serendipity', pos: 'noun', def: 'The occurrence of finding valuable things by chance.', trans: { vi: 'sự tình cờ may mắn', ja: '幸運な偶然', ko: '뜻밖의 행운', es: 'serendipia', fr: 'sérendipité', en: 'serendipity' } },
+          { word: 'mellifluous', pos: 'adj', def: 'Sweet or musical; pleasant to hear.', trans: { vi: 'êm ái / ngọt ngào', ja: '甘い響きの', ko: '감미로운', es: 'melifluo', fr: 'melliflu', en: 'mellifluous' } }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       4. STATE (Persisted in localStorage)
+       ========================================================= */
+    const STORAGE_KEY = 'choco_app_state_v2';
+    const defaultState = {
+      tab: 'home',         // home | videos | studio | stamps | settings
+      homeSub: null,       // null | level | video | skills | choose-level | test-level
+      theme: 'chocolate',  // chocolate | strawberry | matcha | dark-cocoa | vanilla
+      sysLang: 'en',       // en | vi | es
+      transLang: 'vi',     // vi | en | ja | ko | es | fr
+      level: 'A2',
+      videoFilter: 'All',
+      videosView: 'recommended', // recommended | search
+      searchQuery: '',
+      recTopic: 'All',
+      recSeed: 0,
+      userPrefs: [],
+      activeVideoId: 'Q4gX8x2M8iA',
+      studioFocusSkill: 'reading', // Default to Watch & CC ('reading')
+      showCC: true,
+      showTrans: false,
+      sentenceIdx: 0,
+      micActive: false,
+      chosenWords: ['cozy', 'goal'],
+      knownWords: {},
+      writingDraft: '',
+      writingFeedback: '',
+      learnedWords: ['morning', 'warm', 'cozy', 'goal', 'habit'],
+      stamps: {},
+      paragraphDraft: '',
+      paragraphFeedback: '',
+      quizIdx: 0,
+      quizAnswers: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+    let currentModalWord = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
     }
 
     function showToast(msg) {
@@ -348,220 +893,939 @@
       el.classList.remove('hidden');
       el.classList.add('toast-pop');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2500);
+    }
+
+    function navigate(tab, homeSub = null) {
+      state.tab = tab;
+      if (tab === 'home') state.homeSub = homeSub;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     /* =========================================================
-       INTERACTIONS
+       5. RENDER NAVIGATION RIBBON
        ========================================================= */
-    function setSubView(view) {
-      state.subView = view;
-      document.getElementById('toggle-for-you').classList.toggle('active', view === 'for-you');
-      document.getElementById('toggle-search').classList.toggle('active', view === 'search');
-      render();
-    }
-
-    function setLevel(lv) {
-      state.levelFilter = lv;
-      if (state.showingResults && state.activeTopic) {
-        triggerTopicSearch(state.activeTopic);
-      } else {
-        render();
-      }
-    }
-
-    function triggerManualSearch() {
-      const input = document.getElementById('manual-search-input');
-      const val = (input ? input.value : state.query).trim();
-      state.query = val;
-      if (!val) {
-        showToast('Type a keyword, YouTube URL, or tap a topic below!');
-        return;
-      }
-      state.activeTopic = null;
-      state.showingResults = true;
-      const lv = state.levelFilter === 'All' ? 'B2' : state.levelFilter;
-      state.results = [
-        { title: `${val} — Real Conversation`, channel: 'Choco Daily', level: lv, duration: '4:12', variant: 0 },
-        { title: `Learn English with: ${val}`, channel: 'Cocoa Corner', level: lv, duration: '3:45', variant: 2 },
-        { title: `Listening Practice: ${val}`, channel: 'Truffle Talks', level: lv, duration: '5:08', variant: 4 }
+    function renderRibbon() {
+      document.getElementById('header-level-badge').textContent = `${t('level')} ${state.level}`;
+      const items = [
+        { id: 'home', icon: 'home', label: t('home') },
+        { id: 'videos', icon: 'videos', label: t('videos') },
+        { id: 'studio', icon: 'studio', label: t('studio') },
+        { id: 'stamps', icon: 'stamps', label: t('stamps') },
+        { id: 'settings', icon: 'settings', label: t('settings') }
       ];
-      render();
-    }
-
-    function triggerTopicSearch(topicId) {
-      const topic = TOPIC_BUTTONS.find(t => t.id === topicId);
-      if (!topic) return;
-      state.activeTopic = topicId;
-      state.query = topic.query;
-      state.showingResults = true;
-      const base = SIMULATED_RESULTS[topicId] || [];
-      state.results = base.map(v => ({
-        ...v,
-        level: state.levelFilter === 'All' ? v.level : state.levelFilter
-      }));
-      render();
-    }
-
-    function clearToTopics() {
-      state.query = '';
-      state.activeTopic = null;
-      state.showingResults = false;
-      state.results = [];
-      render();
+      document.getElementById('nav-ribbon').innerHTML = items.map(item => `
+        <button onclick="navigate('${item.id}')" class="ribbon-btn ${state.tab === item.id ? 'active' : ''} px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2 font-display font-semibold text-sm sm:text-base">
+          ${ICONS[item.icon](22)}
+          <span class="hidden sm:inline">${item.label}</span>
+        </button>
+      `).join('');
     }
 
     /* =========================================================
-       RENDER
+       6. HOME VIEW (2 Clean Cards: Level & Video)
        ========================================================= */
-    function renderSearchView() {
-      const activeLvLabel = state.levelFilter === 'All' ? 'All levels' : `Level ${state.levelFilter}`;
-
-      return `
-        <div class="space-y-8 fade-up">
-          <!-- OPTION 1: Search by hand -->
-          <section class="sticky-note p-5 pt-7 sm:p-6 sm:pt-8">
-            <div class="washi-tape"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide" style="background: var(--primary); color: var(--primary-text);">Option 1</span>
-                <h2 class="font-display text-lg sm:text-xl font-bold">Search by hand</h2>
-              </div>
-              <span class="text-xs font-bold" style="color: var(--muted);">Type any topic, keyword, or YouTube URL</span>
-            </div>
-
-            <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
-              <!-- Search Input + Button -->
-              <div class="flex-1 flex gap-2">
-                <div class="relative flex-1">
-                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--muted);">
-                    ${SEARCH_ICON(18)}
-                  </span>
-                  <input
-                    id="manual-search-input"
-                    type="text"
-                    value="${state.query.replace(/"/g, '&quot;')}"
-                    oninput="state.query = this.value"
-                    onkeydown="if(event.key === 'Enter') triggerManualSearch();"
-                    placeholder="Topic, keyword, or YouTube URL..."
-                    class="w-full pl-11 pr-4 py-2.5 rounded-2xl border-2 outline-none font-bold text-sm transition-colors focus:border-[#6F4E37]"
-                    style="background: var(--surface); border-color: var(--border); color: var(--text);"
-                  />
+    function renderHome() {
+      if (!state.homeSub) {
+        return `
+          <div class="w-full max-w-4xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- LEVEL -->
+              <button onclick="state.homeSub='level'; saveState(); render();" class="sticky-note sticky-note-btn p-10 pt-12 text-center overflow-visible min-h-[300px] sm:min-h-[340px] flex flex-col items-center justify-center w-full">
+                <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-5 relative z-10" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.level(52)}
                 </div>
-                <button type="button" onclick="triggerManualSearch()" class="choco-btn px-5 py-2.5 text-sm whitespace-nowrap">
-                  Search
-                </button>
-              </div>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mb-2 relative z-10">${t('level')}</h2>
+                <p class="text-sm sm:text-base font-bold relative z-10" style="color: var(--muted);">${t('levelDesc')}</p>
+                <span class="mt-4 inline-block px-4 py-1.5 rounded-full text-xs font-extrabold relative z-10" style="background: var(--primary); color: var(--primary-text);">${state.level}</span>
+              </button>
 
-              <!-- Level Filter Pills -->
-              <div class="flex flex-wrap gap-1.5 justify-start lg:justify-end">
+              <!-- VIDEO -->
+              <button onclick="navigate('videos');" class="sticky-note sticky-note-btn p-10 pt-12 text-center overflow-visible min-h-[300px] sm:min-h-[340px] flex flex-col items-center justify-center w-full">
+                <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-5 relative z-10" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.videoBig(52)}
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mb-2 relative z-10">${t('video')}</h2>
+                <p class="text-sm sm:text-base font-bold relative z-10" style="color: var(--muted);">${t('videoDesc')}</p>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const backBtn = (target = null) => `
+        <button onclick="state.homeSub=${target ? `'${target}'` : 'null'}; saveState(); render();" class="choco-btn-soft px-4 py-2 mb-3 inline-flex items-center gap-1.5 text-sm">
+          ${ICONS.back(18)} ${t('back')}
+        </button>
+      `;
+
+      if (state.homeSub === 'level') {
+        return `
+          <div class="w-full">
+            ${backBtn(null)}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <button onclick="state.homeSub='choose-level'; saveState(); render();" class="sticky-note sticky-note-btn p-12 sm:p-14 text-center flex flex-col items-center justify-center min-h-[300px] sm:min-h-[340px] w-full">
+                <div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-5" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.level(46)}
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold">${t('chooseLevel')}</h2>
+                <p class="text-sm sm:text-base font-bold mt-2" style="color: var(--muted);">A1 – C2</p>
+              </button>
+              <button onclick="state.homeSub='test-level'; state.quizIdx=0; state.quizAnswers={}; saveState(); render();" class="sticky-note sticky-note-btn p-12 sm:p-14 text-center flex flex-col items-center justify-center min-h-[300px] sm:min-h-[340px] w-full">
+                <div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-5" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.sparkles(44)}
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold">${t('testLevel')}</h2>
+                <p class="text-sm sm:text-base font-bold mt-2" style="color: var(--muted);">30 words (5 / level)</p>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.homeSub === 'choose-level') {
+        return `
+          <div class="max-w-4xl mx-auto">
+            ${backBtn('level')}
+            <div class="sticky-note p-6 sm:p-8">
+              <div class="washi-tape"></div>
+              <h2 class="font-display text-2xl font-bold text-center mb-1">${t('chooseLevel')}</h2>
+              <p class="text-sm font-bold text-center mb-6" style="color: var(--muted);">${t('chooseLevelHint')}</p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 ${LEVELS.map(lv => `
-                  <button
-                    type="button"
-                    onclick="setLevel('${lv}')"
-                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all border-2"
-                    style="background: ${state.levelFilter === lv ? 'var(--primary-hover)' : 'var(--surface)'}; color: ${state.levelFilter === lv ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${state.levelFilter === lv ? 'var(--primary-hover)' : 'var(--border)'};"
-                  >
+                  <button onclick="state.level='${lv}'; saveState(); showToast('${t('levelSaved')} ${lv}'); render();" class="p-8 rounded-2xl font-display text-3xl font-bold transition-all border-2 ${state.level === lv ? '' : 'hover:-translate-y-1'}" style="background: ${state.level === lv ? 'var(--primary-hover)' : 'var(--surface)'}; color: ${state.level === lv ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${state.level === lv ? 'var(--primary-hover)' : 'var(--border)'}; box-shadow: 0 5px 0 var(--shadow);">
                     ${lv}
                   </button>
                 `).join('')}
               </div>
             </div>
-          </section>
+          </div>
+        `;
+      }
 
-          <!-- OPTION 2: Quick-search topic buttons OR Simulated Results -->
-          ${!state.showingResults ? `
-            <section class="fade-up">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
-                <div class="flex items-center gap-2.5">
-                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide" style="background: var(--surface); color: var(--primary); border: 2px solid var(--border);">Option 2</span>
-                  <h2 class="font-display text-xl sm:text-2xl font-bold">Tap a topic to search</h2>
+      if (state.homeSub === 'test-level') {
+        if (state.quizIdx >= QUIZ_WORDS.length) {
+          const scores = {};
+          LEVELS.forEach(lv => { scores[lv] = 0; });
+          QUIZ_WORDS.forEach((w, i) => {
+            if (state.quizAnswers[i] === true) scores[w.level]++;
+          });
+          let rec = LEVELS.find(lv => scores[lv] === 4);
+          if (!rec) {
+            const passed = LEVELS.filter(lv => scores[lv] === 5);
+            rec = passed.length ? passed[passed.length - 1] : 'A1';
+          }
+          return `
+            <div class="max-w-3xl mx-auto">
+              ${backBtn('level')}
+              <div class="sticky-note p-6 sm:p-8 text-center">
+                <div class="washi-tape tape-3"></div>
+                <h2 class="font-display text-3xl font-bold mb-2">${t('quizResultTitle')}</h2>
+                <div class="inline-block px-5 py-2 rounded-2xl font-display text-xl font-bold mb-6" style="background: var(--primary); color: var(--primary-text);">
+                  ${t('recommended')}: ${rec}
                 </div>
-                <span class="text-xs font-bold" style="color: var(--muted);">Instant search for ${activeLvLabel}</span>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+                  ${LEVELS.map(lv => {
+                    const s = scores[lv];
+                    const badge = s === 5 ? 'Pass' : s === 4 ? 'Stay' : 'Not yet';
+                    return `
+                      <div class="surface-card p-3.5 text-center">
+                        <div class="font-display text-xl font-bold">${lv}</div>
+                        <div class="text-lg font-extrabold" style="color: var(--primary);">${s} / 5</div>
+                        <div class="text-xs font-bold uppercase" style="color: var(--muted);">${badge}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="flex flex-wrap justify-center gap-3">
+                  <button onclick="state.level='${rec}'; state.homeSub=null; saveState(); showToast('${t('levelSaved')} ${rec}'); render();" class="choco-btn px-6 py-3">${t('applyLevel')} (${rec})</button>
+                  <button onclick="state.quizIdx=0; state.quizAnswers={}; saveState(); render();" class="choco-btn-soft px-6 py-3">${t('retakeQuiz')}</button>
+                </div>
               </div>
+            </div>
+          `;
+        }
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                ${TOPIC_BUTTONS.map(topic => `
-                  <button
-                    type="button"
-                    onclick="triggerTopicSearch('${topic.id}')"
-                    class="sticky-note sticky-note-btn p-6 text-left w-full flex flex-col justify-between min-h-[126px]"
-                  >
-                    <div class="flex items-center justify-between gap-3 mb-2">
-                      <span class="font-display text-xl font-bold">${topic.label}</span>
-                      <span class="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style="background: var(--surface); color: var(--primary);">
-                        ${SEARCH_ICON(18)}
-                      </span>
-                    </div>
-                    <p class="text-sm font-bold" style="color: var(--muted);">${topic.desc}</p>
-                  </button>
+        const q = QUIZ_WORDS[state.quizIdx];
+        const pct = Math.round(((state.quizIdx + 1) / QUIZ_WORDS.length) * 100);
+        return `
+          <div class="max-w-2xl mx-auto">
+            ${backBtn('level')}
+            <div class="sticky-note p-6 sm:p-10 text-center">
+              <div class="washi-tape"></div>
+              <p class="text-xs font-bold mb-3" style="color: var(--muted);">${t('testIntro')}</p>
+              <div class="flex items-center justify-between text-xs font-extrabold mb-1.5" style="color: var(--muted);">
+                <span>${q.level}</span>
+                <span>${state.quizIdx + 1} / ${QUIZ_WORDS.length}</span>
+              </div>
+              <div class="w-full h-3 rounded-full mb-7 overflow-hidden" style="background: var(--surface);">
+                <div class="h-full rounded-full transition-all" style="width: ${pct}%; background: var(--primary);"></div>
+              </div>
+              <div class="font-display text-4xl sm:text-5xl font-bold mb-2">${q.word}</div>
+              <p class="text-sm font-bold mb-8" style="color: var(--muted);">${q.hint}</p>
+              <div class="flex justify-center gap-4">
+                <button onclick="answerQuiz(true)" class="choco-btn px-8 py-3.5 text-lg flex-1 max-w-[180px]">${t('know')}</button>
+                <button onclick="answerQuiz(false)" class="choco-btn-soft px-8 py-3.5 text-lg flex-1 max-w-[180px]">${t('unsure')}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function openSoloSkill(skillId) {
+      state.studioFocusSkill = skillId;
+      if (skillId === 'listening') {
+        state.showCC = false;
+      } else if (skillId === 'reading') {
+        state.showCC = true;
+      }
+      state.tab = 'studio';
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function answerQuiz(known) {
+      state.quizAnswers[state.quizIdx] = known;
+      state.quizIdx++;
+      saveState();
+      render();
+    }
+
+    function renderVideoCard(v) {
+      const thumb = v.thumbnailUrl
+        ? `<img src="${v.thumbnailUrl}" alt="${v.title}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+        : thumbSVG(v.variant || 0, v.channel || 'Choco');
+      return `
+        <button onclick="openVideo('${v.id}')" class="sticky-note sticky-note-btn overflow-hidden text-left w-full flex flex-col">
+          <div class="relative aspect-video w-full overflow-hidden">
+            ${thumb}
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-xs font-extrabold shadow" style="background: var(--primary-hover); color: var(--primary-text);">${v.level}</span>
+            ${v.isYouTube || v.videoUrl ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow" style="background: #CC0000; color: #FFFFFF;">YouTube</span>` : ''}
+            <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg text-[11px] font-extrabold" style="background: rgba(45,28,18,0.75); color: #fff;">${v.duration || 'YouTube'}</span>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-transform" style="background: rgba(255,253,249,0.92); color: var(--primary);">
+                ${ICONS.play(20)}
+              </div>
+            </div>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display text-lg font-bold leading-snug line-clamp-2">${v.title}</h3>
+              <p class="text-xs font-bold mt-1" style="color: var(--muted);">${v.channel}</p>
+            </div>
+          </div>
+        </button>
+      `;
+    }
+
+    function openVideo(videoId) {
+      const ytMatch = ytResults.find(v => v.id === videoId) || forYouResults.find(v => v.id === videoId);
+      if (ytMatch && !VIDEOS.some(v => v.id === videoId)) {
+        VIDEOS.push({
+          ...ytMatch,
+          isYouTube: true,
+          videoUrl: ytMatch.videoUrl || `https://www.youtube.com/embed/${videoId}`,
+          grammar: { pattern: 'Key expression from video', desc: 'Listen carefully for repeated phrases.', example: ytMatch.title },
+          sentences: [{ en: 'Tap CC to follow along with the video.', trans: { vi: 'Nhấn CC để theo dõi video.', en: 'Tap CC to follow along with the video.' } }],
+          vocab: []
+        });
+      }
+      const chosen = VIDEOS.find(v => v.id === videoId);
+      if (chosen && chosen.topic) {
+        addPreference(chosen.topic);
+      }
+      state.activeVideoId = videoId;
+      state.sentenceIdx = 0;
+      state.studioFocusSkill = 'reading'; // Start at Watch & CC by default
+      state.tab = 'studio';
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let ytResults = [];
+    let isSearchingYT = false;
+    let forYouResults = [];
+    let isLoadingForYou = false;
+
+    const SEARCH_BUTTONS = [
+      { label: 'Cafe & Food', topic: 'Daily', query: 'ordering food cafe english conversation', desc: 'Daily life & menus' },
+      { label: 'Daily Routine', topic: 'Daily', query: 'daily routine english vlog', desc: 'Everyday habits' },
+      { label: 'Travel', topic: 'Daily', query: 'travel english conversation airport hotel', desc: 'Trips & directions' },
+      { label: 'Small Talk', topic: 'Study', query: 'english small talk friends conversation', desc: 'Social speaking' },
+      { label: 'Study & Work', topic: 'Study', query: 'study tips productivity english', desc: 'School & focus' },
+      { label: 'Storytelling', topic: 'Stories', query: 'short english story listening', desc: 'Listening flow' }
+    ];
+
+    function addPreference(pref) {
+      if (!pref) return;
+      if (!Array.isArray(state.userPrefs)) state.userPrefs = [];
+      state.userPrefs = [pref, ...state.userPrefs.filter(p => p !== pref)].slice(0, 3);
+      saveState();
+    }
+
+    function resetPreferences() {
+      state.userPrefs = [];
+      state.recTopic = 'All';
+      forYouResults = [];
+      saveState();
+      showToast('For you reset to Educational (First-Time) mode');
+      render();
+      fetchForYouYouTube();
+    }
+
+    function searchWithTopic(query, topic) {
+      state.searchQuery = query;
+      addPreference(topic || query);
+      const input = document.getElementById('video-search-input');
+      if (input) input.value = query;
+      performVideoSearch();
+    }
+
+    function renderSearchButtonsHTML() {
+      const activeLv = state.videoFilter === 'All' ? state.level : state.videoFilter;
+      return `
+        <div class="col-span-full mb-1 text-center sm:text-left">
+          <h3 class="font-display text-lg font-bold">Or tap a topic to search YouTube</h3>
+          <p class="text-xs font-bold" style="color: var(--muted);">Instant search using your current level (${activeLv})</p>
+        </div>
+        ${SEARCH_BUTTONS.map(btn => `
+          <button onclick="searchWithTopic('${btn.query}', '${btn.topic}')" class="sticky-note sticky-note-btn p-6 text-left w-full flex flex-col justify-between min-h-[120px]">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-display text-xl font-bold">${btn.label}</span>
+              <span class="w-9 h-9 rounded-2xl flex items-center justify-center" style="background: var(--surface); color: var(--primary);">
+                ${ICONS.search(18)}
+              </span>
+            </div>
+            <p class="text-xs font-bold" style="color: var(--muted);">${btn.desc}</p>
+          </button>
+        `).join('')}
+      `;
+    }
+
+    async function fetchForYouYouTube() {
+      if (isLoadingForYou) return;
+      isLoadingForYou = true;
+      const isFirstTime = !state.userPrefs || state.userPrefs.length === 0;
+      const baseQuery = state.recTopic !== 'All'
+        ? `${state.recTopic} english conversation`
+        : isFirstTime
+          ? 'english learning educational conversation'
+          : `${state.userPrefs[0]} english conversation`;
+      try {
+        const res = await fetch(`/?q=${encodeURIComponent(baseQuery)}&level=${encodeURIComponent(state.level)}`);
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+          const data = await res.json();
+          if (Array.isArray(data.videos) && data.videos.length) {
+            forYouResults = data.videos.map(v => ({
+              ...v,
+              isYouTube: true,
+              thumbnailUrl: v.thumbnailUrl || `https://img.youtube.com/vi/${v.id}/hqdefault.jpg`,
+              videoUrl: v.videoUrl || `https://www.youtube.com/embed/${v.id}`
+            }));
+          }
+        }
+      } catch (e) {
+        // Preview fallback: uses curated real YouTube videos in VIDEOS
+      }
+      isLoadingForYou = false;
+      if (state.tab === 'videos' && state.videosView === 'recommended') {
+        const grid = document.getElementById('for-you-grid');
+        if (grid && forYouResults.length) {
+          grid.innerHTML = forYouResults.slice(0, 3).map(v => renderVideoCard(v)).join('');
+        }
+      }
+    }
+
+    async function performVideoSearch() {
+      const q = (state.searchQuery || '').trim();
+      if (q) addPreference(q.split(' ')[0]);
+      saveState();
+      if (!q) {
+        ytResults = [];
+        render();
+        return;
+      }
+      isSearchingYT = true;
+      updateVideoResultsGrid();
+      try {
+        const res = await fetch(`/?q=${encodeURIComponent(q)}&level=${encodeURIComponent(state.videoFilter === 'All' ? state.level : state.videoFilter)}`);
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+          const data = await res.json();
+          if (Array.isArray(data.videos)) {
+            ytResults = data.videos.map(v => ({
+              ...v,
+              isYouTube: true,
+              thumbnailUrl: v.thumbnailUrl || `https://img.youtube.com/vi/${v.id}/hqdefault.jpg`,
+              videoUrl: v.videoUrl || `https://www.youtube.com/embed/${v.id}`
+            }));
+          }
+        }
+      } catch (e) {
+        // Fallback to matching real YouTube videos from VIDEOS
+      }
+      isSearchingYT = false;
+      updateVideoResultsGrid();
+    }
+
+    function updateVideoResultsGrid() {
+      const grid = document.getElementById('video-results-grid');
+      if (!grid) return;
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      if (isSearchingYT) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Searching YouTube videos for "${state.searchQuery}"...</div>`;
+        return;
+      }
+      if (!q && ytResults.length === 0) {
+        grid.innerHTML = renderSearchButtonsHTML();
+        return;
+      }
+      const localFiltered = VIDEOS.filter(v => {
+        const matchLv = state.videoFilter === 'All' || v.level === state.videoFilter;
+        const matchQ = !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q) || (v.topic || '').toLowerCase().includes(q) || q.includes('http');
+        return matchLv && matchQ;
+      });
+      const combined = ytResults.length ? ytResults : localFiltered;
+      if (!combined.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">No matching YouTube videos found. Try another keyword or tap a topic below!</div>${renderSearchButtonsHTML()}`;
+        return;
+      }
+      grid.innerHTML = combined.map(v => renderVideoCard(v)).join('');
+    }
+
+    /* =========================================================
+       7. VIDEOS TAB (For you / Search toggle + Level Filters)
+       ========================================================= */
+    function renderVideos() {
+      const TOPICS = ['All', 'Daily', 'Study', 'Stories'];
+      const isFirstTime = !state.userPrefs || state.userPrefs.length === 0;
+      const levelIdx = Math.max(0, LEVELS.indexOf(state.level));
+      const pool = forYouResults.length ? forYouResults : VIDEOS;
+      const scored = pool.map((v, i) => {
+        const vIdx = LEVELS.indexOf(v.level);
+        const dist = vIdx >= 0 ? Math.abs(vIdx - levelIdx) : 1;
+        const matchesTopic = state.recTopic === 'All' || v.topic === state.recTopic;
+        const matchesPref = !isFirstTime && state.userPrefs.some(p =>
+          (v.topic || '').toLowerCase().includes(p.toLowerCase()) ||
+          (v.title || '').toLowerCase().includes(p.toLowerCase())
+        );
+        const score = (dist === 0 ? 3 : dist === 1 ? 2 : 0) + (matchesTopic ? 2 : 0) + (matchesPref ? 3 : 0) + ((i + state.recSeed) % 3) * 0.1;
+        return { v, score };
+      }).sort((a, b) => b.score - a.score).slice(0, 3).map(x => x.v);
+
+      return `
+        <div>
+          <div class="flex flex-wrap justify-center gap-3 mb-6">
+            <button onclick="state.videosView='recommended'; saveState(); render(); fetchForYouYouTube();" class="ribbon-btn ${state.videosView === 'recommended' ? 'active' : ''} px-6 py-2.5 font-display font-bold text-base flex items-center gap-2">
+              ${ICONS.sparkles(20)} For you
+            </button>
+            <button onclick="state.videosView='search'; saveState(); render();" class="ribbon-btn ${state.videosView === 'search' ? 'active' : ''} px-6 py-2.5 font-display font-bold text-base flex items-center gap-2">
+              ${ICONS.search(20)} Search
+            </button>
+          </div>
+
+          ${state.videosView === 'search' ? `
+            <div class="sticky-note p-5 mb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+              <div class="relative flex-1 flex gap-2">
+                <div class="relative flex-1">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--muted);">${ICONS.search(18)}</span>
+                  <input id="video-search-input" type="text" value="${state.searchQuery}" oninput="state.searchQuery=this.value; ytResults=[]; updateVideoResultsGrid();" onkeydown="if(event.key==='Enter') performVideoSearch();" placeholder="${t('searchPlaceholder')}" class="w-full pl-11 pr-4 py-2.5 rounded-2xl border-2 outline-none font-bold text-sm" style="background: var(--surface); border-color: var(--border); color: var(--text);" />
+                </div>
+                <button onclick="performVideoSearch()" class="choco-btn px-4 py-2.5 text-sm whitespace-nowrap">Search</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${['All', ...LEVELS].map(lv => `
+                  <button onclick="state.videoFilter='${lv}'; if('${lv}'!=='All') state.level='${lv}'; ytResults=[]; saveState(); render();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all border-2" style="background: ${state.videoFilter === lv ? 'var(--primary-hover)' : 'var(--surface)'}; color: ${state.videoFilter === lv ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${state.videoFilter === lv ? 'var(--primary-hover)' : 'var(--border)'};">${lv === 'All' ? t('allLevels') : lv}</button>
                 `).join('')}
               </div>
-            </section>
+            </div>
+
+            <div id="video-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${ytResults.length ? ytResults.map(v => renderVideoCard(v)).join('') : renderSearchButtonsHTML()}
+            </div>
           ` : `
-            <section class="fade-up">
-              <div class="flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
+            <div class="sticky-note p-5 pt-7 mb-6">
+              <div class="washi-tape tape-2"></div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
-                  <h2 class="font-display text-xl sm:text-2xl font-bold">
-                    Results for "${state.activeTopic ? TOPIC_BUTTONS.find(t => t.id === state.activeTopic)?.label : state.query}"
-                  </h2>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="font-display text-xl sm:text-2xl font-bold">For you (${state.level})</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background: var(--primary); color: var(--primary-text);">
+                      ${isFirstTime ? 'Educational (First-Time)' : 'Preferences'}
+                    </span>
+                  </div>
                   <p class="text-xs font-bold mt-0.5" style="color: var(--muted);">
-                    Simulated YouTube results · ${activeLvLabel}
+                    ${isFirstTime
+                      ? 'Curated educational YouTube videos to start your journey'
+                      : `Personalized from your recent picks: ${state.userPrefs.join(', ')}`}
                   </p>
                 </div>
-                <button type="button" onclick="clearToTopics()" class="choco-btn-soft px-4 py-2 text-sm flex items-center gap-1.5">
-                  ← Clear / Back to topics
-                </button>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${TOPICS.map(tp => `
+                    <button onclick="state.recTopic='${tp}'; forYouResults=[]; saveState(); render(); fetchForYouYouTube();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" style="background: ${state.recTopic === tp ? 'var(--primary-hover)' : 'var(--surface)'}; color: ${state.recTopic === tp ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${state.recTopic === tp ? 'var(--primary-hover)' : 'var(--border)'};">${tp}</button>
+                  `).join('')}
+                  <button onclick="state.recSeed++; saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>
+                  ${!isFirstTime ? `<button onclick="resetPreferences()" class="choco-btn-soft px-3 py-1.5 text-xs">Reset to Educational</button>` : ''}
+                </div>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                ${state.results.map(v => `
-                  <button
-                    type="button"
-                    onclick="showToast('Opening &quot;${v.title.replace(/'/g, '')}&quot; in Studio!')"
-                    class="sticky-note sticky-note-btn overflow-hidden text-left w-full flex flex-col"
-                  >
-                    <div class="relative aspect-video w-full overflow-hidden">
-                      ${thumbSVG(v.variant, v.channel)}
-                      <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-xs font-extrabold shadow" style="background: var(--primary-hover); color: var(--primary-text);">${v.level}</span>
-                      <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg text-[11px] font-extrabold" style="background: rgba(45,28,18,0.75); color: #fff;">${v.duration}</span>
-                      <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-11 h-11 rounded-full flex items-center justify-center shadow-md" style="background: rgba(255,253,249,0.92); color: var(--primary);">
-                          ${PLAY_ICON(20)}
-                        </div>
-                      </div>
-                    </div>
-                    <div class="p-4">
-                      <h3 class="font-display text-lg font-bold leading-snug line-clamp-2">${v.title}</h3>
-                      <p class="text-xs font-bold mt-1" style="color: var(--muted);">${v.channel}</p>
-                    </div>
-                  </button>
-                `).join('')}
+              <div id="for-you-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${scored.map(v => renderVideoCard(v)).join('')}
               </div>
-            </section>
+            </div>
           `}
         </div>
       `;
     }
 
-    function renderForYouView() {
+    /* =========================================================
+       8. STUDIO TAB (Guided 4-Step Flow, Watch & CC Default)
+       ========================================================= */
+    function renderStudio() {
+      const video = VIDEOS.find(v => v.id === state.activeVideoId) || VIDEOS[0];
+      const sentIdx = Math.min(state.sentenceIdx, video.sentences.length - 1);
+      const currentSent = video.sentences[sentIdx];
+      const words = currentSent.en.split(' ');
+      const transText = currentSent.trans[state.transLang] || currentSent.trans.vi;
+      const focus = state.studioFocusSkill || 'reading';
+
+      const studioSkills = [
+        { id: 'reading', name: 'Watch & CC', icon: 'translate' },
+        { id: 'speaking', name: 'Shadowing', icon: 'mic' },
+        { id: 'vocab', name: 'Vocab & Grammar', icon: 'sparkles' },
+        { id: 'writing', name: 'Write', icon: 'pencil' }
+      ];
+      const showShadow = focus === 'speaking';
+      const showVocab = focus === 'vocab' || focus === 'grammar';
+      const showGrammar = focus === 'vocab' || focus === 'grammar';
+      const showWriting = focus === 'writing';
+
       return `
-        <div class="sticky-note p-10 text-center fade-up max-w-2xl mx-auto">
-          <div class="washi-tape"></div>
-          <h2 class="font-display text-2xl font-bold mb-2">For you (Level B2)</h2>
-          <p class="text-sm font-bold mb-5" style="color: var(--muted);">
-            This mockup focuses on the <strong>Videos → Search</strong> tab. Switch back to <strong>Search</strong> to test both Option 1 and Option 2!
-          </p>
-          <button type="button" onclick="setSubView('search')" class="choco-btn px-6 py-2.5 text-sm">
-            Back to Search Mockup
-          </button>
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold mr-2" style="background: var(--primary); color: var(--primary-text);">${video.level}</span>
+              <span class="font-display text-2xl sm:text-3xl font-bold">${video.title}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="navigate('videos')" class="choco-btn-soft px-4 py-2 text-sm flex items-center gap-1.5">${ICONS.videos(18)} ${t('videos')}</button>
+            </div>
+          </div>
+
+          <!-- Skill Switcher Buttons -->
+          <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+            ${studioSkills.map(s => `
+              <button onclick="openSoloSkill('${s.id}')" class="ribbon-btn ${focus === s.id ? 'active' : ''} px-4 py-2.5 text-sm font-display font-bold flex items-center gap-2">
+                ${ICONS[s.icon](20)}
+                <span>${s.name}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Video Player + CC -->
+          <div class="sticky-note overflow-hidden">
+            <div class="relative aspect-video max-h-[380px] w-full">
+              ${video.videoUrl
+                ? `<iframe src="${video.videoUrl}" title="${video.title}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+                : thumbSVG(video.variant, video.title)}
+              <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                <div class="flex gap-2 pointer-events-auto">
+                  <button onclick="state.showCC=!state.showCC; saveState(); render();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ${state.showCC ? 'var(--primary-hover)' : 'var(--note)'}; color: ${state.showCC ? 'var(--primary-text)' : 'var(--text)'};">
+                    ${t('showCC')}
+                  </button>
+                  <button onclick="state.showTrans=!state.showTrans; saveState(); render();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ${state.showTrans ? 'var(--primary-hover)' : 'var(--note)'}; color: ${state.showTrans ? 'var(--primary-text)' : 'var(--text)'};">
+                    ${t('showTrans')} (${TRANS_LANG_NAMES[state.transLang]})
+                  </button>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold" style="background: rgba(45,28,18,0.72); color: #fff;">
+                  ${sentIdx + 1} / ${video.sentences.length}
+                </span>
+              </div>
+            </div>
+
+            ${state.showCC ? `
+              <div class="p-5 text-center border-t-2" style="border-color: var(--border); background: var(--note);">
+                <div class="text-lg sm:text-xl font-bold leading-relaxed mb-1">
+                  ${words.map(w => {
+                    const clean = w.replace(/[^a-zA-Z]/g, '').toLowerCase();
+                    return `<span class="cc-word" onclick="openWordModal('${clean}', '${video.id}')">${w}</span>`;
+                  }).join(' ')}
+                </div>
+                ${state.showTrans ? `<p class="text-sm font-bold mt-2" style="color: var(--primary);">${transText}</p>` : ''}
+              </div>
+            ` : ''}
+          </div>
+
+          ${focus === 'reading' ? `
+          <div class="flex justify-end">
+            <button onclick="openSoloSkill('speaking')" class="choco-btn px-6 py-2.5 text-sm">Next: Shadowing →</button>
+          </div>
+          ` : ''}
+
+          ${showShadow ? `
+          <div class="sticky-note p-6 pt-8">
+            <div class="washi-tape tape-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.mic(24)}
+                </div>
+                <div>
+                  <h3 class="font-display text-xl font-bold">${t('shadowMode')}</h3>
+                  <p class="text-xs font-bold" style="color: var(--muted);">Auto-pauses after each sentence (${sentIdx + 1}/${video.sentences.length})</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="state.micActive=!state.micActive; saveState(); showToast(state.micActive ? 'Mic listening (simulated)...' : 'Mic paused'); render();" class="choco-btn-soft px-4 py-2.5 text-sm flex items-center gap-2" style="${state.micActive ? 'background: var(--primary); color: var(--primary-text); border-color: var(--primary);' : ''}">
+                  ${ICONS.mic(18)} ${t('micPractice')}
+                </button>
+                <button onclick="showToast('Replaying sentence ' + (${sentIdx}+1) + '...')" class="choco-btn-soft px-4 py-2.5 text-sm flex items-center gap-2">
+                  ${ICONS.repeat(18)} ${t('repeat')}
+                </button>
+                <button onclick="nextSentence('${video.id}')" class="choco-btn px-5 py-2.5 text-sm flex items-center gap-2">
+                  ${ICONS.play(16)} ${t('playNext')}
+                </button>
+              </div>
+            </div>
+            <div class="flex justify-end mt-4 pt-4 border-t-2" style="border-color: var(--border);">
+              <button onclick="openSoloSkill('vocab')" class="choco-btn px-6 py-2.5 text-sm">Next: Vocab & Grammar →</button>
+            </div>
+          </div>
+          ` : ''}
+
+          ${(showVocab || showGrammar) ? `
+          <div class="grid grid-cols-1 ${(showVocab && showGrammar) ? 'lg:grid-cols-2' : ''} gap-6">
+            ${showVocab ? `
+            <div class="sticky-note p-6 pt-8">
+              <div class="washi-tape"></div>
+              <h3 class="font-display text-xl font-bold mb-4">${t('vocabTitle')}</h3>
+              <div class="space-y-3">
+                ${video.vocab.map(item => {
+                  const chosen = state.chosenWords.includes(item.word);
+                  const known = !!state.knownWords[item.word];
+                  return `
+                    <div class="surface-card p-3.5 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div class="font-display text-lg font-bold">${item.word} <span class="text-xs font-bold" style="color: var(--muted);">(${item.pos})</span></div>
+                        <div class="text-xs font-semibold" style="color: var(--muted);">${item.def}</div>
+                      </div>
+                      <div class="flex gap-2">
+                        <button onclick="toggleChosenWord('${item.word}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2" style="background: ${chosen ? 'var(--primary)' : 'var(--note)'}; color: ${chosen ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${chosen ? 'var(--primary)' : 'var(--border)'};">${chosen ? 'Picked' : 'Pick'}</button>
+                        <button onclick="markAlreadyKnow('${item.word}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2" style="background: ${known ? 'var(--primary-hover)' : 'var(--note)'}; color: ${known ? 'var(--primary-text)' : 'var(--text)'}; border-color: var(--border);">${t('alreadyKnow')}</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            ` : ''}
+
+            ${showGrammar ? `
+            <div class="sticky-note p-6 pt-8 flex flex-col justify-between">
+              <div class="washi-tape tape-3"></div>
+              <div>
+                <h3 class="font-display text-xl font-bold mb-4">${t('grammarTitle')}</h3>
+                <div class="surface-card p-4 mb-4">
+                  <div class="font-display text-lg font-bold" style="color: var(--primary);">${video.grammar.pattern}</div>
+                  <p class="text-sm font-semibold mt-1">${video.grammar.desc}</p>
+                </div>
+                <div class="p-4 rounded-2xl border-2 border-dashed" style="border-color: var(--border); background: var(--bg);">
+                  <div class="text-xs font-extrabold uppercase mb-1" style="color: var(--muted);">Example</div>
+                  <p class="text-base font-bold">${video.grammar.example}</p>
+                </div>
+              </div>
+            </div>
+            ` : ''}
+          </div>
+          <div class="flex justify-end">
+            <button onclick="openSoloSkill('writing')" class="choco-btn px-6 py-2.5 text-sm">Next: Write Your Sentences →</button>
+          </div>
+          ` : ''}
+
+          ${showWriting ? `
+          <div class="sticky-note p-6 pt-8">
+            <div class="washi-tape"></div>
+            <h3 class="font-display text-xl font-bold mb-2">${t('writingTitle')}</h3>
+            <p class="text-xs font-bold mb-3" style="color: var(--muted);">Target words: ${state.chosenWords.join(', ') || 'Pick words above'}</p>
+            <textarea oninput="state.writingDraft=this.value; saveState();" rows="3" placeholder="${t('writingPlaceholder')}" class="w-full p-4 rounded-2xl border-2 outline-none font-semibold text-sm mb-3" style="background: var(--surface); border-color: var(--border); color: var(--text);">${state.writingDraft}</textarea>
+            ${state.writingFeedback ? `<div class="surface-card p-3 mb-3 text-sm font-bold" style="color: var(--primary);">${state.writingFeedback}</div>` : ''}
+            <div class="flex flex-wrap gap-3">
+              <button onclick="checkWriting()" class="choco-btn-soft px-5 py-2.5 text-sm">${t('checkWriting')}</button>
+              <button onclick="completeLesson()" class="choco-btn px-6 py-2.5 text-sm flex items-center gap-2">${ICONS.chocoStamp(18)} ${t('completeLesson')}</button>
+            </div>
+          </div>
+          ` : ''}
         </div>
       `;
     }
 
+    function nextSentence(vidId) {
+      const vid = VIDEOS.find(v => v.id === vidId) || VIDEOS[0];
+      if (state.sentenceIdx + 1 >= vid.sentences.length) {
+        state.sentenceIdx = 0;
+        state.studioFocusSkill = 'vocab';
+        saveState();
+        showToast('Shadowing done! Moving to Vocab & Grammar.');
+        render();
+        return;
+      }
+      state.sentenceIdx++;
+      saveState();
+      render();
+    }
+
+    function toggleChosenWord(word) {
+      if (state.chosenWords.includes(word)) {
+        state.chosenWords = state.chosenWords.filter(w => w !== word);
+      } else if (state.chosenWords.length < 5) {
+        state.chosenWords.push(word);
+      } else {
+        showToast('Pick up to 5 words at a time!');
+      }
+      saveState();
+      render();
+    }
+
+    function markAlreadyKnow(word) {
+      state.knownWords[word] = !state.knownWords[word];
+      if (state.knownWords[word] && !state.chosenWords.includes(word)) {
+        state.chosenWords.push(word);
+        showToast(`Try writing a sentence using "${word}"!`);
+      }
+      saveState();
+      render();
+    }
+
+    function checkWriting() {
+      const txt = (state.writingDraft || '').trim().toLowerCase();
+      if (!txt) {
+        state.writingFeedback = 'Write a short sentence first so Choco can check it!';
+      } else {
+        const used = state.chosenWords.filter(w => txt.includes(w.toLowerCase()));
+        state.writingFeedback = used.length
+          ? `Great job! You used: ${used.join(', ')}. Remember to start with a capital letter and end with punctuation.`
+          : `Nice effort! Try including at least one target word: ${state.chosenWords.join(', ')}.`;
+      }
+      saveState();
+      render();
+    }
+
+    function completeLesson() {
+      const today = new Date();
+      const key = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      state.stamps[key] = (state.stamps[key] || 0) + 1;
+      state.chosenWords.forEach(w => {
+        if (!state.learnedWords.includes(w)) state.learnedWords.push(w);
+      });
+      saveState();
+      showToast(t('stampEarned'));
+      render();
+    }
+
+    function openWordModal(cleanWord, videoId) {
+      const vid = VIDEOS.find(v => v.id === videoId) || VIDEOS[0];
+      const match = vid.vocab.find(v => v.word.toLowerCase() === cleanWord) || {
+        word: cleanWord || 'word',
+        pos: 'vocab',
+        def: 'A word from this video transcript.',
+        trans: { vi: cleanWord, ja: cleanWord, ko: cleanWord, es: cleanWord, fr: cleanWord, en: cleanWord }
+      };
+      currentModalWord = match.word;
+      document.getElementById('modal-word').textContent = match.word;
+      document.getElementById('modal-pos').textContent = match.pos;
+      document.getElementById('modal-def').textContent = match.def;
+      document.getElementById('modal-trans').textContent = match.trans[state.transLang] || match.trans.vi;
+      document.getElementById('modal-def-label').textContent = t('definition');
+      document.getElementById('modal-trans-label').textContent = `${t('translation')} (${TRANS_LANG_NAMES[state.transLang]})`;
+      document.getElementById('modal-save-btn').textContent = t('saveToList');
+      const m = document.getElementById('word-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeWordModal() {
+      const m = document.getElementById('word-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveWordFromModal() {
+      if (currentModalWord && !state.learnedWords.includes(currentModalWord)) {
+        state.learnedWords.push(currentModalWord);
+        saveState();
+      }
+      closeWordModal();
+      showToast(t('savedToast'));
+    }
+
+    /* =========================================================
+       9. STAMPS TAB
+       ========================================================= */
+    function renderStamps() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const monthName = now.toLocaleString('default', { month: 'long', year: 'numeric' });
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push(`<div></div>`);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const count = state.stamps[key] || 0;
+        const isToday = d === now.getDate();
+        cells.push(`
+          <div class="rounded-2xl p-2 min-h-[68px] border-2 flex flex-col justify-between" style="background: ${isToday ? 'var(--note)' : 'var(--surface)'}; border-color: ${isToday ? 'var(--primary)' : 'var(--border)'};">
+            <span class="text-xs font-extrabold" style="color: ${isToday ? 'var(--primary)' : 'var(--muted)'};">${d}</span>
+            <div class="flex flex-wrap gap-1 items-center justify-center">
+              ${count > 4
+                ? `<span class="font-display text-sm font-extrabold" style="color: var(--primary);">${count}</span>${ICONS.chocoStamp(26)}`
+                : Array.from({ length: count }).map(() => ICONS.chocoStamp(18)).join('')}
+            </div>
+          </div>
+        `);
+      }
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 sticky-note p-6 pt-8">
+            <div class="washi-tape"></div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display text-2xl font-bold">${t('stampsTitle')}</h2>
+              <span class="text-sm font-extrabold" style="color: var(--muted);">${monthName}</span>
+            </div>
+            <div class="grid grid-cols-7 gap-2 text-center text-xs font-extrabold mb-2" style="color: var(--muted);">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="grid grid-cols-7 gap-2">${cells.join('')}</div>
+          </div>
+
+          <div class="sticky-note p-6 pt-8 flex flex-col justify-between">
+            <div class="washi-tape tape-2"></div>
+            <div>
+              <h2 class="font-display text-2xl font-bold mb-1">${t('savedWordsTitle')}</h2>
+              <p class="text-xs font-bold mb-3" style="color: var(--muted);">${t('savedWordsHint')}</p>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                ${state.learnedWords.map(w => `<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold" style="background: var(--surface); color: var(--text);">${w}</span>`).join('')}
+              </div>
+              <h3 class="font-display text-xl font-bold mb-1">${t('paragraphTitle')}</h3>
+              <p class="text-xs font-bold mb-3" style="color: var(--muted);">${t('paragraphDesc')}</p>
+              <textarea oninput="state.paragraphDraft=this.value; saveState();" rows="5" placeholder="Write your paragraph here..." class="w-full p-3.5 rounded-2xl border-2 outline-none text-sm font-semibold mb-3" style="background: var(--note); border-color: var(--border); color: var(--text);">${state.paragraphDraft}</textarea>
+              ${state.paragraphFeedback ? `<div class="surface-card p-3 mb-3 text-xs font-bold" style="color: var(--primary);">${state.paragraphFeedback}</div>` : ''}
+            </div>
+            <button onclick="checkParagraph()" class="choco-btn w-full py-3 text-sm">${t('submitParagraph')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function checkParagraph() {
+      const txt = (state.paragraphDraft || '').trim().toLowerCase();
+      if (!txt) {
+        state.paragraphFeedback = 'Write a short paragraph using your learned words!';
+      } else {
+        const used = state.learnedWords.filter(w => txt.includes(w.toLowerCase()));
+        state.paragraphFeedback = `Wonderful writing! You included ${used.length} of your learned words${used.length ? ': ' + used.join(', ') : ''}.`;
+      }
+      saveState();
+      render();
+    }
+
+    /* =========================================================
+       10. SETTINGS TAB
+       ========================================================= */
+    function renderSettings() {
+      const themes = [
+        { id: 'chocolate', name: 'Chocolate Milk', c1: '#F5EBE0', c2: '#6F4E37' },
+        { id: 'strawberry', name: 'Strawberry Milk', c1: '#FCEEF2', c2: '#C85A7C' },
+        { id: 'matcha', name: 'Matcha Latte', c1: '#EEF4EA', c2: '#5D7B52' },
+        { id: 'dark-cocoa', name: 'Dark Cocoa', c1: '#2B211B', c2: '#C89B7B' },
+        { id: 'vanilla', name: 'Vanilla Cream', c1: '#FBF7EE', c2: '#B08968' }
+      ];
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-6">
+          <h2 class="font-display text-3xl font-bold">${t('settingsTitle')}</h2>
+
+          <div class="sticky-note p-6 pt-8">
+            <div class="washi-tape"></div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background: var(--surface); color: var(--primary);">${ICONS.palette(24)}</div>
+              <h3 class="font-display text-xl font-bold">${t('themeLabel')}</h3>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              ${themes.map(th => `
+                <button onclick="state.theme='${th.id}'; applyTheme(); saveState(); render();" class="p-3 rounded-2xl border-2 text-center transition-all" style="background: ${state.theme === th.id ? 'var(--surface)' : 'var(--note)'}; border-color: ${state.theme === th.id ? 'var(--primary)' : 'var(--border)'};">
+                  <div class="flex justify-center gap-1.5 mb-2">
+                    <span class="w-6 h-6 rounded-full border" style="background: ${th.c1}; border-color: rgba(0,0,0,0.12);"></span>
+                    <span class="w-6 h-6 rounded-full" style="background: ${th.c2};"></span>
+                  </div>
+                  <div class="text-xs font-extrabold leading-tight">${th.name}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="sticky-note p-6 pt-8">
+            <div class="washi-tape tape-2"></div>
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background: var(--surface); color: var(--primary);">${ICONS.translate(24)}</div>
+              <h3 class="font-display text-xl font-bold">${t('transLangLabel')}</h3>
+            </div>
+            <div class="relative">
+              <select class="choco-select" onchange="state.transLang=this.value; saveState(); showToast('Video translation: ' + this.options[this.selectedIndex].text);">
+                ${Object.entries(TRANS_LANG_NAMES).map(([code, name]) => `
+                  <option value="${code}" ${state.transLang === code ? 'selected' : ''}>${name}</option>
+                `).join('')}
+              </select>
+              <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" style="color: var(--primary);">
+                ${ICONS.arrowDown(22)}
+              </span>
+            </div>
+          </div>
+
+          <div class="sticky-note p-6 pt-8">
+            <div class="washi-tape tape-3"></div>
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background: var(--surface); color: var(--primary);">${ICONS.globe(24)}</div>
+              <h3 class="font-display text-xl font-bold">${t('sysLangLabel')}</h3>
+            </div>
+            <div class="relative">
+              <select class="choco-select" onchange="state.sysLang=this.value; saveState(); render();">
+                <option value="en" ${state.sysLang === 'en' ? 'selected' : ''}>English</option>
+                <option value="vi" ${state.sysLang === 'vi' ? 'selected' : ''}>Tiếng Việt</option>
+                <option value="es" ${state.sysLang === 'es' ? 'selected' : ''}>Español</option>
+              </select>
+              <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" style="color: var(--primary);">
+                ${ICONS.arrowDown(22)}
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       11. MAIN RENDER
+       ========================================================= */
     function render() {
-      const container = document.getElementById('view-container');
-      container.innerHTML = state.subView === 'search' ? renderSearchView() : renderForYouView();
+      applyTheme();
+      const isHomeCentered = state.tab === 'home' && (!state.homeSub || state.homeSub === 'level');
+      document.body.classList.toggle('home-centered', isHomeCentered);
+      renderRibbon();
+      const app = document.getElementById('app');
+      if (state.tab === 'home') app.innerHTML = renderHome();
+      else if (state.tab === 'videos') app.innerHTML = renderVideos();
+      else if (state.tab === 'studio') app.innerHTML = renderStudio();
+      else if (state.tab === 'stamps') app.innerHTML = renderStamps();
+      else if (state.tab === 'settings') app.innerHTML = renderSettings();
     }
 
     window.addEventListener('DOMContentLoaded', render);
