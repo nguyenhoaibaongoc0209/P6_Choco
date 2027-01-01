@@ -1147,14 +1147,14 @@
         grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Loading For you videos (${state.level})...</div>`;
       }
       const eduPool = [
-        'TED-Ed',
-        'National Geographic',
-        'Kurzgesagt',
-        'CrashCourse',
-        'BBC Earth',
-        'Vox',
-        'SciShow',
-        'Veritasium'
+        'TED-Ed animation',
+        'National Geographic documentary',
+        'Kurzgesagt In a Nutshell',
+        'CrashCourse history science',
+        'BBC Earth documentary',
+        'Vox explainer',
+        'SciShow science',
+        'Veritasium science'
       ];
       const q = eduPool[state.recSeed % eduPool.length];
       try {
