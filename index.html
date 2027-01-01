@@ -1146,15 +1146,16 @@
       if (grid) {
         grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Loading For you videos (${state.level})...</div>`;
       }
-      const topicMap = {
-        All: 'english conversation',
-        Daily: 'daily english vlog',
-        Study: 'english study tips habit',
-        Stories: 'short english story'
+      const topicQueries = {
+        All: ['TED-Ed', 'National Geographic', 'BBC Learning English', 'Kurzgesagt'],
+        Daily: ['BBC Learning English', 'TED-Ed everyday life', 'Vox'],
+        Study: ['TED-Ed learning', 'CrashCourse study skills', 'Thomas Frank'],
+        Stories: ['TED-Ed', 'National Geographic short film', 'BBC Earth']
       };
-      const q = topicMap[state.recTopic] || 'english conversation';
+      const pool = topicQueries[state.recTopic] || topicQueries.All;
+      const q = pool[state.recSeed % pool.length];
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&level=${encodeURIComponent(state.level)}`);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&level=${encodeURIComponent(state.level)}&raw=1`);
         if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
           const data = await res.json();
           if (Array.isArray(data.videos) && data.videos.length) {
