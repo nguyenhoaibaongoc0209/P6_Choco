@@ -49,6 +49,7 @@ export default {
       ytUrl.searchParams.set('part', 'snippet');
       ytUrl.searchParams.set('type', 'video');
       ytUrl.searchParams.set('videoEmbeddable', 'true');
+      ytUrl.searchParams.set('relevanceLanguage', 'en');
       ytUrl.searchParams.set('maxResults', '6');
       ytUrl.searchParams.set('q', searchQuery);
       ytUrl.searchParams.set('key', env.CHOCO_YOUTUBE_API_KEY);
