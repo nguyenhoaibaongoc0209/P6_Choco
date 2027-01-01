@@ -526,7 +526,7 @@
         applyLevel: 'Use This Level',
         retakeQuiz: 'Retake Test',
         chooseVideo: 'Choose your video', searchVideo: 'Search your video',
-        searchPlaceholder: 'Keyword or YouTube URL...',
+        searchPlaceholder: 'Topic, keyword, or YouTube URL...',
         openInStudio: 'Open in Studio',
         soloSkills: 'Solo Skills Practice',
         allLevels: 'All',
@@ -1138,7 +1138,7 @@
     let lastRecKey = '';
 
     async function loadRecommendedVideos(force = false) {
-      const key = `${state.level}|${state.recTopic}|${state.recSeed}`;
+      const key = `${state.level}|${state.recSeed}`;
       if (!force && (isLoadingRec || lastRecKey === key)) return;
       lastRecKey = key;
       isLoadingRec = true;
@@ -1146,14 +1146,17 @@
       if (grid) {
         grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Loading For you videos (${state.level})...</div>`;
       }
-      const topicQueries = {
-        All: ['TED-Ed', 'National Geographic', 'Kurzgesagt', 'CrashCourse', 'BBC Earth', 'Vox'],
-        Daily: ['TED-Ed everyday science', 'Vox explains', 'BBC Learning English'],
-        Study: ['CrashCourse study skills', 'TED-Ed how to learn', 'SciShow'],
-        Stories: ['TED-Ed history', 'National Geographic documentary', 'Veritasium']
-      };
-      const pool = topicQueries[state.recTopic] || topicQueries.All;
-      const q = pool[state.recSeed % pool.length];
+      const eduPool = [
+        'TED-Ed',
+        'National Geographic',
+        'Kurzgesagt',
+        'CrashCourse',
+        'BBC Earth',
+        'Vox',
+        'SciShow',
+        'Veritasium'
+      ];
+      const q = eduPool[state.recSeed % eduPool.length];
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&level=${encodeURIComponent(state.level)}&raw=1`);
         if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
@@ -1254,19 +1257,11 @@
       });
       const filtered = ytResults.length ? ytResults : localFiltered;
 
-      const TOPICS = ['All', 'Daily', 'Study', 'Stories'];
-      const topicKeywords = {
-        Daily: ['cafe', 'morning', 'life', 'routine'],
-        Study: ['study', 'habit', 'routine'],
-        Stories: ['story', 'humor', 'serendipity']
-      };
       const levelIdx = Math.max(0, LEVELS.indexOf(state.level));
       const scored = VIDEOS.map((v, i) => {
         const vIdx = LEVELS.indexOf(v.level);
         const dist = Math.abs(vIdx - levelIdx);
-        const titleLower = v.title.toLowerCase();
-        const matchesTopic = state.recTopic === 'All' || (topicKeywords[state.recTopic] || []).some(k => titleLower.includes(k));
-        const score = (dist === 0 ? 3 : dist === 1 ? 2 : 0) + (matchesTopic ? 2 : 0) + ((i + state.recSeed) % 3) * 0.1;
+        const score = (dist === 0 ? 3 : dist === 1 ? 2 : 0) + ((i + state.recSeed) % 3) * 0.1;
         return { v, score };
       }).sort((a, b) => b.score - a.score).slice(0, 3).map(x => x.v);
 
@@ -1306,14 +1301,11 @@
               <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                   <h2 class="font-display text-xl sm:text-2xl font-bold">For you (${state.level})</h2>
-                  <p class="text-xs font-bold" style="color: var(--muted);">Picked to match your level & mood</p>
+                  <p class="text-xs font-bold" style="color: var(--muted);">Educational picks from TED-Ed, Nat Geo, Vox & more</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${TOPICS.map(tp => `
-                    <button onclick="state.recTopic='${tp}'; saveState(); render();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" style="background: ${state.recTopic === tp ? 'var(--primary-hover)' : 'var(--surface)'}; color: ${state.recTopic === tp ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${state.recTopic === tp ? 'var(--primary-hover)' : 'var(--border)'};">${tp}</button>
-                  `).join('')}
-                  <button onclick="state.recSeed++; saveState(); loadRecommendedVideos(true);" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>
-                </div>
+                <button onclick="state.recSeed = Math.floor(Math.random() * 1000); saveState(); loadRecommendedVideos(true);" class="choco-btn px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                  ${ICONS.repeat(16)} Shuffle
+                </button>
               </div>
               <div id="rec-videos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${isLoadingRec
