@@ -12,6 +12,8 @@ export default {
 
     const url = new URL(request.url);
 
+    // Only intercept /api/search for YouTube API calls.
+    // All other requests (/, /index.html, etc.) serve your static assets.
     if (url.pathname !== '/api/search') {
       if (env.ASSETS) {
         return env.ASSETS.fetch(request);
