@@ -21,7 +21,8 @@
       --primary-hover: #4A3222;
       --primary-text: #FFFDF9;
       --text: #4A3222;
-      --muted: #8D6E63;
+      --mut
+      :ed: #8D6E63;
       --border: #D4BCA4;
       --tape-1: rgba(230, 184, 156, 0.72);
       --tape-2: rgba(212, 163, 115, 0.65);
@@ -255,6 +256,31 @@
       border-radius: 22px;
     }
 
+    /* Center header + 3 cards vertically & horizontally on Home landing view */
+    body.home-centered {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+      padding-bottom: 1.5rem;
+    }
+    body.home-centered header {
+      position: static;
+      width: 100%;
+    }
+    body.home-centered main {
+      width: 100%;
+      padding-top: 1rem;
+    }
+    body.home-centered header {
+      position: static;
+      width: 100%;
+    }
+    body.home-centered main {
+      width: 100%;
+      padding-top: 2.25rem;
+    }
+
     /* Subtle word highlight in CC */
     .cc-word {
       display: inline-block;
@@ -274,27 +300,43 @@
   <!-- ===== HEADER / TOP NAVIGATION RIBBON ===== -->
   <header class="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
     <div class="max-w-6xl mx-auto surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md">
-      <!-- WHOLE Chocolate Bar Logo (3x2 segments, NO missing bite!) -->
+      <!-- BITTEN 4-Piece (2x2) Chocolate Cube Logo -->
       <button onclick="navigate('home')" class="flex items-center gap-3 group focus:outline-none">
-        <div class="w-14 h-11 flex items-center justify-center rounded-2xl transition-transform group-hover:scale-105" style="background: var(--note); border: 2px solid var(--border);">
-          <svg width="42" height="30" viewBox="0 0 42 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Choco Bar Logo">
-            <!-- Outer wrapper/bar base -->
-            <rect x="1.5" y="1.5" width="39" height="27" rx="6" fill="#5A3928" stroke="#3E2518" stroke-width="2.5"/>
-            <!-- Row 1: 3 full rounded chocolate segments -->
-            <rect x="5" y="4.5" width="9.5" height="9" rx="2.5" fill="#7A4F38"/>
-            <rect x="16.25" y="4.5" width="9.5" height="9" rx="2.5" fill="#7A4F38"/>
-            <rect x="27.5" y="4.5" width="9.5" height="9" rx="2.5" fill="#7A4F38"/>
-            <!-- Row 2: 3 full rounded chocolate segments -->
-            <rect x="5" y="16" width="9.5" height="9" rx="2.5" fill="#7A4F38"/>
-            <rect x="16.25" y="16" width="9.5" height="9" rx="2.5" fill="#7A4F38"/>
-            <rect x="27.5" y="16" width="9.5" height="9" rx="2.5" fill="#7A4F38"/>
-            <!-- Glossy shines -->
-            <path d="M7 7.2H11.2" stroke="#FFF3E6" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M18.25 7.2H22.45" stroke="#FFF3E6" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M29.5 7.2H33.7" stroke="#FFF3E6" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M7 18.7H10.5" stroke="#FFF3E6" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M18.25 18.7H21.75" stroke="#FFF3E6" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M29.5 18.7H33" stroke="#FFF3E6" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round"/>
+        <div class="w-12 h-12 flex items-center justify-center rounded-2xl transition-transform group-hover:scale-105" style="background: var(--note); border: 2px solid var(--border);">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Choco Heart Chocolate Logo">
+            <defs>
+              <!-- Deep-cocoa outer beveled heart gradient -->
+              <linearGradient id="heart-outer-grad" x1="20" y1="5" x2="20" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#6B442A"/>
+                <stop offset="55%" stop-color="#4A2E1B"/>
+                <stop offset="100%" stop-color="#351E10"/>
+              </linearGradient>
+              <!-- Warm milk-chocolate raised inner heart face gradient -->
+              <linearGradient id="heart-inner-grad" x1="12" y1="8" x2="26" y2="31" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#A6744E"/>
+                <stop offset="45%" stop-color="#875938"/>
+                <stop offset="100%" stop-color="#5E3B23"/>
+              </linearGradient>
+              <!-- Soft glossy highlight gradient for the upper lobes -->
+              <linearGradient id="heart-gloss-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFF5E8" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#FFF5E8" stop-opacity="0.06"/>
+              </linearGradient>
+            </defs>
+            <!-- Soft bottom bevel drop shadow -->
+            <path d="M20 35.5C20 35.5 5 26.5 5 15.8C5 10.6 9.1 6.8 13.9 6.8C16.8 6.8 18.8 8.3 20 10.2C21.2 8.3 23.2 6.8 26.1 6.8C30.9 6.8 35 10.6 35 15.8C35 26.5 20 35.5 20 35.5Z" fill="#2A170C" fill-opacity="0.28"/>
+            <!-- Rich deep-cocoa outer beveled heart base -->
+            <path d="M20 34C20 34 5.5 25.3 5.5 14.9C5.5 9.9 9.4 6.2 14.1 6.2C16.9 6.2 18.8 7.7 20 9.6C21.2 7.7 23.1 6.2 25.9 6.2C30.6 6.2 34.5 9.9 34.5 14.9C34.5 25.3 20 34 20 34Z" fill="url(#heart-outer-grad)"/>
+            <!-- Raised warm milk-chocolate inner heart face -->
+            <path d="M20 30.8C20 30.8 8.6 23.5 8.6 15.2C8.6 11.4 11.4 8.7 14.8 8.7C17 8.7 18.9 9.9 20 11.6C21.1 9.9 23 8.7 25.2 8.7C28.6 8.7 31.4 11.4 31.4 15.2C31.4 23.5 20 30.8 20 30.8Z" fill="url(#heart-inner-grad)"/>
+            <!-- Gentle bottom inner bevel shadow along the lower curve -->
+            <path d="M10.5 18.8C12.2 24.1 20 29.3 20 29.3C20 29.3 27.8 24.1 29.5 18.8" stroke="#3D2212" stroke-opacity="0.42" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Soft curved glossy highlight on upper-left lobe -->
+            <path d="M11 14.6C11.1 12.1 12.9 10.6 15.2 10.6C16.1 10.6 16.9 10.9 17.5 11.3" stroke="url(#heart-gloss-grad)" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Soft curved glossy highlight on upper-right lobe -->
+            <path d="M22.8 11.2C23.5 10.8 24.3 10.6 25.1 10.6C27.2 10.6 28.8 11.9 29.1 14.2" stroke="url(#heart-gloss-grad)" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.78"/>
+            <!-- Tiny specular gleam dot on upper-left curve -->
+            <circle cx="11.2" cy="17.2" r="1.05" fill="#FFF7EC" fill-opacity="0.58"/>
           </svg>
         </div>
         <div class="text-left leading-tight">
@@ -420,14 +462,33 @@
         <path d="M5 8H15M10 5.5V8M13.5 8C12.5 11.8 10 15.2 6.5 17.2M8.2 11.5C9.5 13.5 11.2 15.3 13.5 16.8"/>
         <path d="M15.5 22L19 13L22.5 22M16.8 19H21.2"/>
       </svg>`,
-      chocoStamp: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
-        <rect x="2" y="2" width="20" height="20" rx="5" fill="#6F4E37" stroke="#4A3222" stroke-width="1.8"/>
-        <rect x="5" y="5" width="6" height="6" rx="1.6" fill="#8C6244"/>
-        <rect x="13" y="5" width="6" height="6" rx="1.6" fill="#8C6244"/>
-        <rect x="5" y="13" width="6" height="6" rx="1.6" fill="#8C6244"/>
-        <rect x="13" y="13" width="6" height="6" rx="1.6" fill="#8C6244"/>
-        <path d="M6.5 7H9.2" stroke="#FFF3E6" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M14.5 7H17.2" stroke="#FFF3E6" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"/>
+      chocoStamp: (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Heart Chocolate Stamp">
+        <defs>
+          <linearGradient id="choco-stamp-base" x1="20" y1="6" x2="20" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#5C3D28"/>
+            <stop offset="100%" stop-color="#3E281A"/>
+          </linearGradient>
+          <linearGradient id="choco-stamp-face" x1="20" y1="10" x2="20" y2="31" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#9A6F50"/>
+            <stop offset="55%" stop-color="#7B5439"/>
+            <stop offset="100%" stop-color="#65432C"/>
+          </linearGradient>
+          <filter id="choco-stamp-shadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="1.8" stdDeviation="1.4" flood-color="#3E281A" flood-opacity="0.28"/>
+          </filter>
+        </defs>
+        <g filter="url(#choco-stamp-shadow)">
+          <!-- Deep-cocoa outer beveled heart base -->
+          <path d="M20 35.2C18.9 35.2 5.4 26.8 5.4 15.9C5.4 10.6 9.5 6.8 14.3 6.8C17.1 6.8 19.1 8.2 20 9.8C20.9 8.2 22.9 6.8 25.7 6.8C30.5 6.8 34.6 10.6 34.6 15.9C34.6 26.8 21.1 35.2 20 35.2Z" fill="url(#choco-stamp-base)"/>
+          <!-- Subtle bottom inner bevel shadow -->
+          <path d="M20 32.1C18.9 32.1 8.2 25.1 8.2 16.2C8.2 12.1 11.1 9.5 14.6 9.5C17 9.5 18.8 10.8 20 12.6C21.2 10.8 23 9.5 25.4 9.5C28.9 9.5 31.8 12.1 31.8 16.2C31.8 25.1 21.1 32.1 20 32.1Z" fill="#4A3222"/>
+          <!-- Lighter warm milk-chocolate raised inner heart face -->
+          <path d="M20 30.8C19 30.8 8.6 24.2 8.6 15.8C8.6 11.9 11.4 9.3 14.7 9.3C17 9.3 18.8 10.5 20 12.2C21.2 10.5 23 9.3 25.3 9.3C28.6 9.3 31.4 11.9 31.4 15.8C31.4 24.2 21 30.8 20 30.8Z" fill="url(#choco-stamp-face)"/>
+          <!-- Soft curved glossy highlight on upper-left lobe -->
+          <path d="M11.6 15.5C11.7 13.1 13.1 11.7 15.1 11.5" stroke="#F3E4D5" stroke-opacity="0.62" stroke-width="2" stroke-linecap="round"/>
+          <!-- Soft curved glossy highlight on upper-right lobe -->
+          <path d="M22.7 12.1C24.2 11.2 26.2 11.3 27.6 12.5" stroke="#F3E4D5" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
       </svg>`,
       pencil: (size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18.5 5.5L22.5 9.5L10.5 21.5H6.5V17.5L18.5 5.5Z"/>
@@ -476,7 +537,7 @@
        ========================================================= */
     const I18N = {
       en: {
-        home: 'Home', videos: 'Videos', studio: 'Studio', stamps: 'Stamps', settings: 'Settings',
+        home: 'Home', videos: 'Videos', studio: 'Studio', stamps: 'Saved', settings: 'Settings',
         level: 'Level', video: 'Video', skills: 'Skills',
         levelDesc: 'Choose or test your level', videoDesc: 'Pick or search a video', skillsDesc: 'Practice one skill solo',
         back: 'Back',
@@ -505,7 +566,9 @@
         writingPlaceholder: 'Write your own sentences using the words you chose...',
         checkWriting: 'Check Writing',
         completeLesson: 'Complete Lesson (+1 Stamp)',
-        stampsTitle: 'Chocolate Stamps Calendar',
+        stampsTitle: 'Saved Stamps & Calendar',
+        savedWordsTitle: 'Saved & Learned Words',
+        savedWordsHint: 'Words you save from CC or learn in Studio appear here.',
         paragraphTitle: '7-Day Paragraph Test',
         paragraphDesc: 'Write a short paragraph using the vocabulary words you have learned.',
         submitParagraph: 'Check Paragraph',
@@ -520,7 +583,7 @@
         levelSaved: 'Level updated to'
       },
       vi: {
-        home: 'Trang chủ', videos: 'Video', studio: 'Studio', stamps: 'Tem', settings: 'Cài đặt',
+        home: 'Trang chủ', videos: 'Video', studio: 'Studio', stamps: 'Đã lưu', settings: 'Cài đặt',
         level: 'Trình độ', video: 'Video', skills: 'Kỹ năng',
         levelDesc: 'Chọn hoặc kiểm tra trình độ', videoDesc: 'Chọn hoặc tìm video', skillsDesc: 'Luyện riêng từng kỹ năng',
         back: 'Quay lại',
@@ -549,7 +612,9 @@
         writingPlaceholder: 'Viết câu của bạn bằng những từ đã chọn...',
         checkWriting: 'Kiểm tra câu viết',
         completeLesson: 'Hoàn thành bài học (+1 Tem)',
-        stampsTitle: 'Lịch Tem Sô-cô-la',
+        stampsTitle: 'Tem Sô-cô-la & Lịch',
+        savedWordsTitle: 'Từ vựng đã lưu & đã học',
+        savedWordsHint: 'Các từ bạn lưu từ phụ đề hoặc học trong Studio sẽ hiện ở đây.',
         paragraphTitle: 'Bài kiểm tra đoạn văn 7 ngày',
         paragraphDesc: 'Viết một đoạn văn ngắn sử dụng các từ vựng bạn đã học.',
         submitParagraph: 'Kiểm tra đoạn văn',
@@ -564,7 +629,7 @@
         levelSaved: 'Đã cập nhật trình độ sang'
       },
       es: {
-        home: 'Inicio', videos: 'Videos', studio: 'Estudio', stamps: 'Sellos', settings: 'Ajustes',
+        home: 'Inicio', videos: 'Videos', studio: 'Estudio', stamps: 'Guardado', settings: 'Ajustes',
         level: 'Nivel', video: 'Video', skills: 'Habilidades',
         levelDesc: 'Elige o prueba tu nivel', videoDesc: 'Elige o busca un video', skillsDesc: 'Practica una habilidad',
         back: 'Volver',
@@ -593,7 +658,9 @@
         writingPlaceholder: 'Escribe tus propias oraciones...',
         checkWriting: 'Revisar texto',
         completeLesson: 'Completar lección (+1 Sello)',
-        stampsTitle: 'Calendario de Sellos',
+        stampsTitle: 'Sellos y Calendario',
+        savedWordsTitle: 'Palabras guardadas y aprendidas',
+        savedWordsHint: 'Las palabras que guardes del CC o aprendas aparecerán aquí.',
         paragraphTitle: 'Prueba de párrafo (7 días)',
         paragraphDesc: 'Escribe un párrafo corto usando el vocabulario aprendido.',
         submitParagraph: 'Revisar párrafo',
@@ -795,6 +862,8 @@
       level: 'A2',
       videoFilter: 'All',
       searchQuery: '',
+      recTopic: 'All',
+      recSeed: 0,
       activeVideoId: 'v2',
       showCC: true,
       showTrans: false,
@@ -887,46 +956,52 @@
     function renderHome() {
       if (!state.homeSub) {
         return `
-          <div class="max-w-5xl mx-auto pt-4">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <div class="w-full">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
               <!-- LEVEL -->
-              <button onclick="state.homeSub='level'; saveState(); render();" class="sticky-note sticky-note-btn p-8 pt-10 text-center overflow-hidden min-h-[250px] flex flex-col items-center justify-center" style="transform: rotate(-1.5deg);">
+              <button onclick="state.homeSub='level'; saveState(); render();" class="sticky-note sticky-note-btn p-10 pt-12 text-center overflow-visible min-h-[300px] sm:min-h-[340px] flex flex-col items-center justify-center w-full" style="transform: rotate(-1.5deg);">
                 <div class="washi-tape"></div>
-                <div class="absolute right-[-18px] bottom-[-18px] opacity-10 pointer-events-none" style="color: var(--primary);">
-                  ${ICONS.level(130)}
+                <div style="position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none;">
+                  <div class="absolute right-[-18px] bottom-[-18px] opacity-10" style="color: var(--primary);">
+                    ${ICONS.level(150)}
+                  </div>
                 </div>
-                <div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-4 relative z-10" style="background: var(--surface); color: var(--primary);">
-                  ${ICONS.level(44)}
+                <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-5 relative z-10" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.level(52)}
                 </div>
-                <h2 class="font-display text-3xl font-bold mb-1 relative z-10">${t('level')}</h2>
-                <p class="text-sm font-bold relative z-10" style="color: var(--muted);">${t('levelDesc')}</p>
-                <span class="mt-3 inline-block px-3.5 py-1 rounded-full text-xs font-extrabold relative z-10" style="background: var(--primary); color: var(--primary-text);">${state.level}</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mb-2 relative z-10">${t('level')}</h2>
+                <p class="text-sm sm:text-base font-bold relative z-10" style="color: var(--muted);">${t('levelDesc')}</p>
+                <span class="mt-4 inline-block px-4 py-1.5 rounded-full text-xs font-extrabold relative z-10" style="background: var(--primary); color: var(--primary-text);">${state.level}</span>
               </button>
 
               <!-- VIDEO -->
-              <button onclick="state.homeSub='video'; saveState(); render();" class="sticky-note sticky-note-btn p-8 pt-10 text-center overflow-hidden min-h-[250px] flex flex-col items-center justify-center" style="transform: rotate(1deg);">
+              <button onclick="navigate('videos');" class="sticky-note sticky-note-btn p-10 pt-12 text-center overflow-visible min-h-[300px] sm:min-h-[340px] flex flex-col items-center justify-center w-full" style="transform: rotate(1deg);">
                 <div class="washi-tape tape-2"></div>
-                <div class="absolute right-[-16px] bottom-[-16px] opacity-10 pointer-events-none" style="color: var(--primary);">
-                  ${ICONS.videoBig(130)}
+                <div style="position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none;">
+                  <div class="absolute right-[-16px] bottom-[-16px] opacity-10" style="color: var(--primary);">
+                    ${ICONS.videoBig(150)}
+                  </div>
                 </div>
-                <div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-4 relative z-10" style="background: var(--surface); color: var(--primary);">
-                  ${ICONS.videoBig(44)}
+                <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-5 relative z-10" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.videoBig(52)}
                 </div>
-                <h2 class="font-display text-3xl font-bold mb-1 relative z-10">${t('video')}</h2>
-                <p class="text-sm font-bold relative z-10" style="color: var(--muted);">${t('videoDesc')}</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mb-2 relative z-10">${t('video')}</h2>
+                <p class="text-sm sm:text-base font-bold relative z-10" style="color: var(--muted);">${t('videoDesc')}</p>
               </button>
 
               <!-- SKILLS -->
-              <button onclick="state.homeSub='skills'; saveState(); render();" class="sticky-note sticky-note-btn p-8 pt-10 text-center overflow-hidden min-h-[250px] flex flex-col items-center justify-center" style="transform: rotate(-0.8deg);">
+              <button onclick="state.homeSub='skills'; saveState(); render();" class="sticky-note sticky-note-btn p-10 pt-12 text-center overflow-visible min-h-[300px] sm:min-h-[340px] flex flex-col items-center justify-center w-full" style="transform: rotate(-0.8deg);">
                 <div class="washi-tape tape-3"></div>
-                <div class="absolute right-[-18px] bottom-[-18px] opacity-10 pointer-events-none" style="color: var(--primary);">
-                  ${ICONS.skills(130)}
+                <div style="position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none;">
+                  <div class="absolute right-[-18px] bottom-[-18px] opacity-10" style="color: var(--primary);">
+                    ${ICONS.skills(150)}
+                  </div>
                 </div>
-                <div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-4 relative z-10" style="background: var(--surface); color: var(--primary);">
-                  ${ICONS.skills(44)}
+                <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-5 relative z-10" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.skills(52)}
                 </div>
-                <h2 class="font-display text-3xl font-bold mb-1 relative z-10">${t('skills')}</h2>
-                <p class="text-sm font-bold relative z-10" style="color: var(--muted);">${t('skillsDesc')}</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mb-2 relative z-10">${t('skills')}</h2>
+                <p class="text-sm sm:text-base font-bold relative z-10" style="color: var(--muted);">${t('skillsDesc')}</p>
               </button>
             </div>
           </div>
@@ -934,7 +1009,7 @@
       }
 
       const backBtn = (target = null) => `
-        <button onclick="state.homeSub=${target ? `'${target}'` : 'null'}; saveState(); render();" class="choco-btn-soft px-4 py-2 mb-5 inline-flex items-center gap-1.5 text-sm">
+        <button onclick="state.homeSub=${target ? `'${target}'` : 'null'}; saveState(); render();" class="choco-btn-soft px-4 py-2 mb-3 inline-flex items-center gap-1.5 text-sm">
           ${ICONS.back(18)} ${t('back')}
         </button>
       `;
@@ -942,24 +1017,22 @@
       // Level Sub-view: 2 big buttons
       if (state.homeSub === 'level') {
         return `
-          <div class="max-w-4xl mx-auto">
+          <div class="w-full">
             ${backBtn(null)}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <button onclick="state.homeSub='choose-level'; saveState(); render();" class="sticky-note sticky-note-btn p-10 text-center flex flex-col items-center justify-center">
-                <div class="washi-tape"></div>
-                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style="background: var(--surface); color: var(--primary);">
-                  ${ICONS.level(38)}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <button onclick="state.homeSub='choose-level'; saveState(); render();" class="sticky-note sticky-note-btn p-12 sm:p-14 text-center flex flex-col items-center justify-center min-h-[300px] sm:min-h-[340px] w-full">
+                <div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-5" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.level(46)}
                 </div>
-                <h2 class="font-display text-2xl font-bold">${t('chooseLevel')}</h2>
-                <p class="text-sm font-bold mt-1" style="color: var(--muted);">A1 – C2</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold">${t('chooseLevel')}</h2>
+                <p class="text-sm sm:text-base font-bold mt-2" style="color: var(--muted);">A1 – C2</p>
               </button>
-              <button onclick="state.homeSub='test-level'; state.quizIdx=0; state.quizAnswers={}; saveState(); render();" class="sticky-note sticky-note-btn p-10 text-center flex flex-col items-center justify-center">
-                <div class="washi-tape tape-2"></div>
-                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style="background: var(--surface); color: var(--primary);">
-                  ${ICONS.sparkles(36)}
+              <button onclick="state.homeSub='test-level'; state.quizIdx=0; state.quizAnswers={}; saveState(); render();" class="sticky-note sticky-note-btn p-12 sm:p-14 text-center flex flex-col items-center justify-center min-h-[300px] sm:min-h-[340px] w-full">
+                <div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-5" style="background: var(--surface); color: var(--primary);">
+                  ${ICONS.sparkles(44)}
                 </div>
-                <h2 class="font-display text-2xl font-bold">${t('testLevel')}</h2>
-                <p class="text-sm font-bold mt-1" style="color: var(--muted);">30 words (5 / level)</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold">${t('testLevel')}</h2>
+                <p class="text-sm sm:text-base font-bold mt-2" style="color: var(--muted);">30 words (5 / level)</p>
               </button>
             </div>
           </div>
@@ -1095,9 +1168,8 @@
             ${backBtn(null)}
             <h2 class="font-display text-2xl font-bold mb-5">${t('soloSkills')}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-              ${skillList.map((s, idx) => `
-                <button onclick="navigate('studio')" class="sticky-note sticky-note-btn p-6 pt-8 text-center flex flex-col items-center">
-                  <div class="washi-tape ${idx % 3 === 1 ? 'tape-2' : idx % 3 === 2 ? 'tape-3' : ''}"></div>
+              ${skillList.map((s) => `
+                <button onclick="navigate('studio')" class="sticky-note sticky-note-btn p-6 text-center flex flex-col items-center">
                   <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-3" style="background: var(--surface); color: var(--primary);">
                     ${ICONS[s.icon](28)}
                   </div>
@@ -1115,6 +1187,21 @@
     function answerQuiz(known) {
       state.quizAnswers[state.quizIdx] = known;
       state.quizIdx++;
+      // Immediately update the ribbon level as soon as the 30-word test finishes
+      if (state.quizIdx >= QUIZ_WORDS.length) {
+        const scores = {};
+        LEVELS.forEach(lv => { scores[lv] = 0; });
+        QUIZ_WORDS.forEach((w, i) => {
+          if (state.quizAnswers[i] === true) scores[w.level]++;
+        });
+        let rec = LEVELS.find(lv => scores[lv] === 4);
+        if (!rec) {
+          const passed = LEVELS.filter(lv => scores[lv] === 5);
+          rec = passed.length ? passed[passed.length - 1] : 'A1';
+        }
+        state.level = rec;
+        showToast(`${t('levelSaved')} ${rec}`);
+      }
       saveState();
       render();
     }
@@ -1126,7 +1213,9 @@
       return `
         <div onclick="openVideo('${v.id}')" class="sticky-note sticky-note-btn overflow-hidden cursor-pointer flex flex-col">
           <div class="relative aspect-video w-full overflow-hidden">
-            ${thumbSVG(v.variant, v.channel)}
+            ${v.thumbnailUrl
+              ? `<img src="${v.thumbnailUrl}" alt="${v.title}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div style="display:none;" class="w-full h-full">${thumbSVG(v.variant, v.channel)}</div>`
+              : thumbSVG(v.variant, v.channel)}
             <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-extrabold" style="background: var(--primary-hover); color: var(--primary-text);">${v.level}</span>
             <span class="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-lg text-xs font-extrabold" style="background: rgba(45,28,18,0.75); color: #fff;">${v.duration}</span>
             <div class="absolute inset-0 flex items-center justify-center opacity-90">
@@ -1167,8 +1256,26 @@
         const matchQ = !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q) || q.includes('http');
         return matchLv && matchQ;
       });
+
+      const TOPICS = ['All', 'Daily', 'Study', 'Stories'];
+      const topicKeywords = {
+        Daily: ['cafe', 'morning', 'life', 'routine'],
+        Study: ['study', 'habit', 'routine'],
+        Stories: ['story', 'humor', 'serendipity']
+      };
+      const levelIdx = Math.max(0, LEVELS.indexOf(state.level));
+      const scored = VIDEOS.map((v, i) => {
+        const vIdx = LEVELS.indexOf(v.level);
+        const dist = Math.abs(vIdx - levelIdx);
+        const titleLower = v.title.toLowerCase();
+        const matchesTopic = state.recTopic === 'All' || (topicKeywords[state.recTopic] || []).some(k => titleLower.includes(k));
+        const score = (dist === 0 ? 3 : dist === 1 ? 2 : 0) + (matchesTopic ? 2 : 0) + ((i + state.recSeed) % 3) * 0.1;
+        return { v, score };
+      }).sort((a, b) => b.score - a.score).slice(0, 3).map(x => x.v);
+
       return `
         <div>
+          <!-- Search Bar & Level Filters (Top) -->
           <div class="sticky-note p-5 mb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
             <div class="washi-tape"></div>
             <div class="relative flex-1">
@@ -1179,6 +1286,26 @@
               ${['All', ...LEVELS].map(lv => `
                 <button onclick="state.videoFilter='${lv}'; saveState(); render();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all border-2" style="background: ${state.videoFilter === lv ? 'var(--primary-hover)' : 'var(--surface)'}; color: ${state.videoFilter === lv ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${state.videoFilter === lv ? 'var(--primary-hover)' : 'var(--border)'};">${lv === 'All' ? t('allLevels') : lv}</button>
               `).join('')}
+            </div>
+          </div>
+
+          <!-- Recommended For You -->
+          <div class="sticky-note p-5 pt-7 mb-6">
+            <div class="washi-tape tape-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-display text-xl sm:text-2xl font-bold">Recommended for you (${state.level})</h2>
+                <p class="text-xs font-bold" style="color: var(--muted);">Picked to match your level & mood</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${TOPICS.map(tp => `
+                  <button onclick="state.recTopic='${tp}'; saveState(); render();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" style="background: ${state.recTopic === tp ? 'var(--primary-hover)' : 'var(--surface)'}; color: ${state.recTopic === tp ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${state.recTopic === tp ? 'var(--primary-hover)' : 'var(--border)'};">${tp}</button>
+                `).join('')}
+                <button onclick="state.recSeed++; saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${scored.map(v => renderVideoCard(v)).join('')}
             </div>
           </div>
 
@@ -1213,9 +1340,11 @@
           <!-- Video Player + CC -->
           <div class="sticky-note overflow-hidden">
             <div class="relative aspect-video max-h-[380px] w-full">
-              ${thumbSVG(video.variant, video.title)}
-              <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex gap-2">
+              ${video.videoUrl
+                ? `<iframe src="${video.videoUrl}" title="${video.title}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+                : thumbSVG(video.variant, video.title)}
+              <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                <div class="flex gap-2 pointer-events-auto">
                   <button onclick="state.showCC=!state.showCC; saveState(); render();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ${state.showCC ? 'var(--primary-hover)' : 'var(--note)'}; color: ${state.showCC ? 'var(--primary-text)' : 'var(--text)'};">
                     ${t('showCC')}
                   </button>
@@ -1440,8 +1569,10 @@
         cells.push(`
           <div class="rounded-2xl p-2 min-h-[68px] border-2 flex flex-col justify-between" style="background: ${isToday ? 'var(--note)' : 'var(--surface)'}; border-color: ${isToday ? 'var(--primary)' : 'var(--border)'};">
             <span class="text-xs font-extrabold" style="color: ${isToday ? 'var(--primary)' : 'var(--muted)'};">${d}</span>
-            <div class="flex flex-wrap gap-1 justify-center">
-              ${Array.from({ length: Math.min(count, 4) }).map(() => ICONS.chocoStamp(18)).join('')}
+            <div class="flex flex-wrap gap-1 items-center justify-center">
+              ${count > 4
+                ? `<span class="font-display text-sm font-extrabold" style="color: var(--primary);">${count}</span>${ICONS.chocoStamp(26)}`
+                : Array.from({ length: count }).map(() => ICONS.chocoStamp(18)).join('')}
             </div>
           </div>
         `);
@@ -1465,12 +1596,14 @@
           <div class="sticky-note p-6 pt-8 flex flex-col justify-between">
             <div class="washi-tape tape-2"></div>
             <div>
-              <h2 class="font-display text-2xl font-bold mb-2">${t('paragraphTitle')}</h2>
-              <p class="text-xs font-bold mb-4" style="color: var(--muted);">${t('paragraphDesc')}</p>
-              <div class="flex flex-wrap gap-1.5 mb-4">
+              <h2 class="font-display text-2xl font-bold mb-1">${t('savedWordsTitle')}</h2>
+              <p class="text-xs font-bold mb-3" style="color: var(--muted);">${t('savedWordsHint')}</p>
+              <div class="flex flex-wrap gap-1.5 mb-5">
                 ${state.learnedWords.map(w => `<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold" style="background: var(--surface); color: var(--text);">${w}</span>`).join('')}
               </div>
-              <textarea oninput="state.paragraphDraft=this.value; saveState();" rows="6" placeholder="Write your paragraph here..." class="w-full p-3.5 rounded-2xl border-2 outline-none text-sm font-semibold mb-3" style="background: var(--surface); border-color: var(--border); color: var(--text);">${state.paragraphDraft}</textarea>
+              <h3 class="font-display text-xl font-bold mb-1">${t('paragraphTitle')}</h3>
+              <p class="text-xs font-bold mb-3" style="color: var(--muted);">${t('paragraphDesc')}</p>
+              <textarea oninput="state.paragraphDraft=this.value; saveState();" rows="5" placeholder="Write your paragraph here..." class="w-full p-3.5 rounded-2xl border-2 outline-none text-sm font-semibold mb-3" style="background: var(--note); border-color: var(--border); color: var(--text);">${state.paragraphDraft}</textarea>
               ${state.paragraphFeedback ? `<div class="surface-card p-3 mb-3 text-xs font-bold" style="color: var(--primary);">${state.paragraphFeedback}</div>` : ''}
             </div>
             <button onclick="checkParagraph()" class="choco-btn w-full py-3 text-sm">${t('submitParagraph')}</button>
@@ -1573,6 +1706,8 @@
        ========================================================= */
     function render() {
       applyTheme();
+      const isHomeCentered = state.tab === 'home' && (!state.homeSub || state.homeSub === 'level');
+      document.body.classList.toggle('home-centered', isHomeCentered);
       renderRibbon();
       const app = document.getElementById('app');
       if (state.tab === 'home') app.innerHTML = renderHome();
