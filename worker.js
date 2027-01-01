@@ -4,7 +4,7 @@
  *
  * Setup in Cloudflare Dashboard:
  * 1. Create a Worker and paste this code.
- * 2. Go to Settings -> Variables & Secrets -> Add a Secret named: YOUTUBE_API_KEY
+ * 2. Go to Settings -> Variables & Secrets -> Add a Secret named: CHOCO_YOUTUBE_API_KEY
  * 3. Paste your Google YouTube Data API v3 key as the value and deploy.
  */
 
@@ -26,9 +26,9 @@ export default {
       const query = url.searchParams.get('q') || 'english conversation';
       const level = url.searchParams.get('level') || '';
 
-      if (!env.YOUTUBE_API_KEY) {
+      if (!env.CHOCO_YOUTUBE_API_KEY) {
         return new Response(
-          JSON.stringify({ error: 'Missing YOUTUBE_API_KEY secret in Cloudflare.' }),
+          JSON.stringify({ error: 'Missing CHOCO_YOUTUBE_API_KEY secret in Cloudflare.' }),
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -41,7 +41,7 @@ export default {
       ytUrl.searchParams.set('videoEmbeddable', 'true');
       ytUrl.searchParams.set('maxResults', '6');
       ytUrl.searchParams.set('q', searchQuery);
-      ytUrl.searchParams.set('key', env.YOUTUBE_API_KEY);
+      ytUrl.searchParams.set('key', env.CHOCO_YOUTUBE_API_KEY);
 
       const ytRes = await fetch(ytUrl.toString());
       if (!ytRes.ok) {
