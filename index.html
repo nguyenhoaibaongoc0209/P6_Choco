@@ -1050,11 +1050,19 @@
 
     async function fetchForYouYouTube(append) {
       isLoadingForYou = true;
-      var isFirstTime = !state.userPrefs || state.userPrefs.length === 0;
       var activeFyLv = state.forYouLevel || 'All';
-      var baseQuery = isFirstTime
-        ? 'english learning lesson'
-        : state.userPrefs.join(' ') + ' english';
+      var LEVEL_TOPICS = {
+        All: ['english conversation vlog', 'english story listening', 'TED-Ed english'],
+        A1: ['simple kids songs english', 'easy basic english words', 'nursery rhymes english'],
+        A2: ['slow english daily routine', 'simple cafe travel english', 'easy english vlog'],
+        B1: ['short english story listening', 'daily life english podcast', 'everyday english vlog'],
+        B2: ['TED-Ed', 'english explainer video essay', 'interesting english interview'],
+        C1: ['english debate commentary', 'in depth analysis english', 'podcast discussion english'],
+        C2: ['science documentary english', 'philosophy lecture documentary', 'nature documentary narration']
+      };
+      var pool = LEVEL_TOPICS[activeFyLv] || LEVEL_TOPICS.All;
+      var picked = pool[(state.recSeed || 0) % pool.length];
+      var baseQuery = picked;
       var levelParam = activeFyLv === 'All' ? '' : activeFyLv;
       var tokenParam = (append && forYouNextPageToken) ? '&pageToken=' + encodeURIComponent(forYouNextPageToken) : '';
       try {
@@ -1138,18 +1146,9 @@
     }
 
     function renderVideos() {
-      var isFirstTime = !state.userPrefs || state.userPrefs.length === 0;
       var activeFyLv = state.forYouLevel || 'All';
-      var forYouHeading = isFirstTime
-        ? 'For you (' + (activeFyLv === 'All' ? 'All Levels' : activeFyLv) + ')'
-        : 'For you — Based on your preferences';
-      var forYouBadge = isFirstTime ? 'Mode: Educational' : 'Mode: Preferences';
-      var forYouSub = isFirstTime
-        ? 'Start with these educational lessons. Search or pick a video to personalize this feed.'
-        : 'Personalized from your recent picks: ' + state.userPrefs.join(', ');
-      var resetBtnHtml = isFirstTime
-        ? ''
-        : '<button onclick="resetPreferences()" class="choco-btn-soft px-3 py-1.5 text-xs">Reset to Educational</button>';
+      var forYouHeading = 'For you (' + (activeFyLv === 'All' ? 'All Levels' : activeFyLv) + ')';
+      var forYouSub = 'English videos matched to ' + (activeFyLv === 'All' ? 'all levels' : 'level ' + activeFyLv) + '.';
 
       var recActive = state.videosView === 'recommended' ? 'active' : '';
       var searchActive = state.videosView === 'search' ? 'active' : '';
@@ -1207,11 +1206,10 @@
         '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
         '<div><div class="flex flex-wrap items-center gap-2">' +
         '<h2 class="font-display text-xl sm:text-2xl font-bold">' + forYouHeading + '</h2>' +
-        '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background: var(--primary); color: var(--primary-text);">' + forYouBadge + '</span>' +
         '</div><p class="text-xs font-bold mt-0.5" style="color: var(--muted);">' + forYouSub + '</p></div>' +
         '<div class="flex flex-wrap items-center gap-1.5">' + levelBtns +
         '<button onclick="state.recSeed++; forYouResults=[]; forYouNextPageToken=\'\'; fetchForYouYouTube(false); saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>' +
-        resetBtnHtml + '</div></div>' +
+        '</div></div>' +
         '<div id="for-you-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">' +
         recList.map(renderVideoCard).join('') + '</div>' +
         '<div id="for-you-load-more" class="mt-6 text-center">' + loadMoreBtn + '</div></div></div>';
