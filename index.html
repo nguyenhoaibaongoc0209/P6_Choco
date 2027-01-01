@@ -1168,16 +1168,77 @@
       render();
     }
 
-    function openVideo(videoId) {
-      const ytMatch = ytResults.find(v => v.id === videoId) || recResults.find(v => v.id === videoId);
-      if (ytMatch && !VIDEOS.some(v => v.id === videoId)) {
+    function updateVideoResultsGrid() {
+      const grid = document.getElementById('video-results-grid');
+      if (!grid) return;
+      if (isSearchingYT) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Searching YouTube...</div>`;
         return;
       }
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      const localFiltered = VIDEOS.filter(v => {
+        const matchLv = state.videoFilter === 'All' || v.level === state.videoFilter;
+        const matchQ = !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q) || q.includes('http');
+        return matchLv && matchQ;
+      });
+      const combined = ytResults.length ? ytResults : localFiltered;
       if (!combined.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">No matching videos found. Try another keyword!</div>`;
         return;
       }
       grid.innerHTML = combined.map(v => renderVideoCard(v)).join('');
+    }
+
+    async function performVideoSearch() {
+      const input = document.getElementById('video-search-input');
+      const query = (input ? input.value : state.searchQuery || '').trim();
+      state.searchQuery = query;
+      saveState();
+      if (!query) {
+        ytResults = [];
+        updateVideoResultsGrid();
+        return;
+      }
+      isSearchingYT = true;
+      updateVideoResultsGrid();
+      try {
+        const levelParam = state.videoFilter === 'All' ? state.level : state.videoFilter;
+        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&level=${encodeURIComponent(levelParam)}`);
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+          const data = await res.json();
+          ytResults = Array.isArray(data.videos) ? data.videos : [];
+          if (!ytResults.length) {
+            showToast('No YouTube videos found for that keyword.');
+          }
+        } else {
+          ytResults = [];
+          showToast('Search API unavailable (showing local videos).');
+        }
+      } catch (e) {
+        ytResults = [];
+        showToast('Could not reach YouTube search API.');
+      }
+      isSearchingYT = false;
+      updateVideoResultsGrid();
+    }
+
+    function openVideo(videoId) {
+      const ytMatch = ytResults.find(v => v.id === videoId) || recResults.find(v => v.id === videoId);
+      if (ytMatch && !VIDEOS.some(v => v.id === videoId)) {
+        VIDEOS.push({
+          ...ytMatch,
+          grammar: { pattern: 'Key expression from video', desc: 'Listen carefully for repeated phrases.', example: ytMatch.title },
+          sentences: [{ en: 'Tap CC to follow along with the video.', trans: { vi: 'Nhấn CC để theo dõi video.', en: 'Tap CC to follow along with the video.' } }],
+          vocab: []
+        });
+      }
+      state.activeVideoId = videoId;
+      state.sentenceIdx = 0;
+      state.studioFocusSkill = 'reading'; // Start at Watch & CC by default
+      state.tab = 'studio';
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     /* =========================================================
