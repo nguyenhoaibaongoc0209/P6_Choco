@@ -1133,44 +1133,44 @@
 
     let ytResults = [];
     let isSearchingYT = false;
+    let recResults = [];
+    let isLoadingRec = false;
+    let lastRecKey = '';
 
-    async function performVideoSearch() {
-      const q = (state.searchQuery || '').trim();
-      saveState();
-      if (!q) {
-        ytResults = [];
-        render();
-        return;
+    async function loadRecommendedVideos(force = false) {
+      const key = `${state.level}|${state.recTopic}|${state.recSeed}`;
+      if (!force && (isLoadingRec || lastRecKey === key)) return;
+      lastRecKey = key;
+      isLoadingRec = true;
+      const grid = document.getElementById('rec-videos-grid');
+      if (grid) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Loading For you videos (${state.level})...</div>`;
       }
-      isSearchingYT = true;
-      updateVideoResultsGrid();
+      const topicMap = {
+        All: 'english conversation',
+        Daily: 'daily english vlog',
+        Study: 'english study tips habit',
+        Stories: 'short english story'
+      };
+      const q = topicMap[state.recTopic] || 'english conversation';
       try {
-        const res = await fetch(`/?q=${encodeURIComponent(q)}&level=${encodeURIComponent(state.videoFilter === 'All' ? state.level : state.videoFilter)}`);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&level=${encodeURIComponent(state.level)}`);
         if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
           const data = await res.json();
-          if (Array.isArray(data.videos)) {
-            ytResults = data.videos;
+          if (Array.isArray(data.videos) && data.videos.length) {
+            recResults = data.videos;
           }
         }
       } catch (e) {
-        // Fallback silently to local video library filtering
+        // Fallback silently to local sample videos when offline/previewing locally
       }
-      isSearchingYT = false;
-      updateVideoResultsGrid();
+      isLoadingRec = false;
+      render();
     }
 
-    function updateVideoResultsGrid() {
-      const grid = document.getElementById('video-results-grid');
-      if (!grid) return;
-      const q = (state.searchQuery || '').trim().toLowerCase();
-      const localFiltered = VIDEOS.filter(v => {
-        const matchLv = state.videoFilter === 'All' || v.level === state.videoFilter;
-        const matchQ = !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q) || q.includes('http');
-        return matchLv && matchQ;
-      });
-      const combined = ytResults.length ? ytResults : localFiltered;
-      if (isSearchingYT) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Searching videos for "${state.searchQuery}"...</div>`;
+    function openVideo(videoId) {
+      const ytMatch = ytResults.find(v => v.id === videoId) || recResults.find(v => v.id === videoId);
+      if (ytMatch && !VIDEOS.some(v => v.id === videoId)) {
         return;
       }
       if (!combined.length) {
@@ -1250,11 +1250,13 @@
                   ${TOPICS.map(tp => `
                     <button onclick="state.recTopic='${tp}'; saveState(); render();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" style="background: ${state.recTopic === tp ? 'var(--primary-hover)' : 'var(--surface)'}; color: ${state.recTopic === tp ? 'var(--primary-text)' : 'var(--text)'}; border-color: ${state.recTopic === tp ? 'var(--primary-hover)' : 'var(--border)'};">${tp}</button>
                   `).join('')}
-                  <button onclick="state.recSeed++; saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>
+                  <button onclick="state.recSeed++; saveState(); loadRecommendedVideos(true);" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                ${scored.map(v => renderVideoCard(v)).join('')}
+              <div id="rec-videos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${isLoadingRec
+                  ? `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Loading For you videos (${state.level})...</div>`
+                  : (recResults.length ? recResults : scored).map(v => renderVideoCard(v)).join('')}
               </div>
             </div>
           `}
@@ -1699,7 +1701,10 @@
       renderRibbon();
       const app = document.getElementById('app');
       if (state.tab === 'home') app.innerHTML = renderHome();
-      else if (state.tab === 'videos') app.innerHTML = renderVideos();
+      else if (state.tab === 'videos') {
+        app.innerHTML = renderVideos();
+        if (state.videosView === 'recommended') loadRecommendedVideos();
+      }
       else if (state.tab === 'studio') app.innerHTML = renderStudio();
       else if (state.tab === 'stamps') app.innerHTML = renderStamps();
       else if (state.tab === 'settings') app.innerHTML = renderSettings();
