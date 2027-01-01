@@ -1147,10 +1147,10 @@
         grid.innerHTML = `<div class="col-span-full text-center py-8 font-bold" style="color: var(--muted);">Loading For you videos (${state.level})...</div>`;
       }
       const topicQueries = {
-        All: ['TED-Ed', 'National Geographic', 'BBC Learning English', 'Kurzgesagt'],
-        Daily: ['BBC Learning English', 'TED-Ed everyday life', 'Vox'],
-        Study: ['TED-Ed learning', 'CrashCourse study skills', 'Thomas Frank'],
-        Stories: ['TED-Ed', 'National Geographic short film', 'BBC Earth']
+        All: ['TED-Ed', 'National Geographic', 'Kurzgesagt', 'CrashCourse', 'BBC Earth', 'Vox'],
+        Daily: ['TED-Ed everyday science', 'Vox explains', 'BBC Learning English'],
+        Study: ['CrashCourse study skills', 'TED-Ed how to learn', 'SciShow'],
+        Stories: ['TED-Ed history', 'National Geographic documentary', 'Veritasium']
       };
       const pool = topicQueries[state.recTopic] || topicQueries.All;
       const q = pool[state.recSeed % pool.length];
