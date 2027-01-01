@@ -749,6 +749,7 @@
       sysLang: 'en',
       transLang: 'vi',
       level: 'A2',
+      forYouLevel: null,
       videoFilter: 'All',
       videosView: 'recommended',
       searchQuery: '',
@@ -1052,7 +1053,8 @@
         ? 'learn english educational lesson'
         : state.userPrefs.join(' ') + ' english';
       try {
-        var res = await fetch('/api/search?q=' + encodeURIComponent(topicQuery) + '&level=' + encodeURIComponent(state.level) + '&max=9');
+        var activeFyLv = state.forYouLevel || state.level;
+        var res = await fetch('/api/search?q=' + encodeURIComponent(topicQuery) + '&level=' + encodeURIComponent(activeFyLv) + '&max=9');
         if (res.ok && (res.headers.get('content-type') || '').indexOf('application/json') !== -1) {
           var data = await res.json();
           if (Array.isArray(data.videos) && data.videos.length > 0) {
@@ -1118,8 +1120,9 @@
 
     function renderVideos() {
       var isFirstTime = !state.userPrefs || state.userPrefs.length === 0;
+      var activeFyLv = state.forYouLevel || state.level;
       var forYouHeading = isFirstTime
-        ? 'For you (' + state.level + ')'
+        ? 'For you (' + activeFyLv + ')'
         : 'For you — Based on your preferences';
       var forYouBadge = isFirstTime ? 'Mode: Educational' : 'Mode: Preferences';
       var forYouSub = isFirstTime
@@ -1140,7 +1143,7 @@
       if (state.videosView === 'search') {
         var filterPills = ['All'].concat(LEVELS).map(function(lv) {
           var active = state.videoFilter === lv;
-          return '<button onclick="state.videoFilter=\'' + lv + '\'; if(\'' + lv + '\'!==\'All\') state.level=\'' + lv + '\'; ytResults=[]; saveState(); if((state.searchQuery||\'\').trim()) performVideoSearch(); else render();" ' +
+          return '<button onclick="state.videoFilter=\'' + lv + '\'; ytResults=[]; saveState(); if((state.searchQuery||\'\').trim()) performVideoSearch(); else render();" ' +
             'class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all border-2" ' +
             'style="background: ' + (active ? 'var(--primary-hover)' : 'var(--surface)') + '; color: ' + (active ? 'var(--primary-text)' : 'var(--text)') + '; border-color: ' + (active ? 'var(--primary-hover)' : 'var(--border)') + ';">' +
             (lv === 'All' ? t('allLevels') : lv) + '</button>';
@@ -1170,8 +1173,8 @@
       // For you view: show 6 videos, with Level pills + Shuffle
       var recList = forYouResults.length > 0 ? forYouResults.slice(0, 6) : VIDEOS.slice(0, 6);
       var levelBtns = LEVELS.map(function(lv) {
-        var active = state.level === lv;
-        return '<button onclick="state.level=\'' + lv + '\'; forYouResults=[]; saveState(); render(); fetchForYouYouTube();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" ' +
+        var active = activeFyLv === lv;
+        return '<button onclick="state.forYouLevel=\'' + lv + '\'; forYouResults=[]; saveState(); render(); fetchForYouYouTube();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" ' +
           'style="background: ' + (active ? 'var(--primary-hover)' : 'var(--surface)') + '; color: ' + (active ? 'var(--primary-text)' : 'var(--text)') + '; border-color: ' + (active ? 'var(--primary-hover)' : 'var(--border)') + ';">' + lv + '</button>';
       }).join('');
 
