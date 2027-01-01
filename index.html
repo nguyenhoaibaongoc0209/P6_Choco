@@ -790,6 +790,7 @@
     var forYouResults = [];
     var isSearchingYT = false;
     var isLoadingForYou = false;
+    var forYouNextPageToken = '';
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -825,6 +826,7 @@
     function resetPreferences() {
       state.userPrefs = [];
       forYouResults = [];
+      forYouNextPageToken = '';
       saveState();
       showToast('For you reset to Educational picks!');
       render();
@@ -1046,19 +1048,30 @@
       return header + buttons;
     }
 
-    async function fetchForYouYouTube() {
+    async function fetchForYouYouTube(append) {
       isLoadingForYou = true;
       var isFirstTime = !state.userPrefs || state.userPrefs.length === 0;
-      var topicQuery = isFirstTime
-        ? 'learn english educational lesson'
+      var activeFyLv = state.forYouLevel || 'All';
+      var baseQuery = isFirstTime
+        ? 'english learning lesson'
         : state.userPrefs.join(' ') + ' english';
+      var levelParam = activeFyLv === 'All' ? '' : activeFyLv;
+      var tokenParam = (append && forYouNextPageToken) ? '&pageToken=' + encodeURIComponent(forYouNextPageToken) : '';
       try {
-        var activeFyLv = state.forYouLevel || state.level;
-        var res = await fetch('/api/search?q=' + encodeURIComponent(topicQuery) + '&level=' + encodeURIComponent(activeFyLv) + '&max=9');
+        var res = await fetch('/api/search?q=' + encodeURIComponent(baseQuery) + '&level=' + encodeURIComponent(levelParam) + '&max=12' + tokenParam);
         if (res.ok && (res.headers.get('content-type') || '').indexOf('application/json') !== -1) {
           var data = await res.json();
           if (Array.isArray(data.videos) && data.videos.length > 0) {
-            forYouResults = data.videos;
+            if (append) {
+              var existingIds = {};
+              forYouResults.forEach(function(v) { existingIds[v.id] = true; });
+              data.videos.forEach(function(v) {
+                if (!existingIds[v.id]) forYouResults.push(v);
+              });
+            } else {
+              forYouResults = data.videos;
+            }
+            forYouNextPageToken = data.nextPageToken || '';
           }
         }
       } catch (e) {
@@ -1068,7 +1081,13 @@
       if (state.tab === 'videos' && state.videosView === 'recommended') {
         var grid = document.getElementById('for-you-grid');
         if (grid && forYouResults.length > 0) {
-          grid.innerHTML = forYouResults.slice(0, 6).map(renderVideoCard).join('');
+          grid.innerHTML = forYouResults.map(renderVideoCard).join('');
+        }
+        var loadMoreWrap = document.getElementById('for-you-load-more');
+        if (loadMoreWrap) {
+          loadMoreWrap.innerHTML = forYouNextPageToken
+            ? '<button onclick="fetchForYouYouTube(true)" class="choco-btn px-6 py-2.5 text-sm">Load More Videos</button>'
+            : '';
         }
       }
     }
@@ -1120,9 +1139,9 @@
 
     function renderVideos() {
       var isFirstTime = !state.userPrefs || state.userPrefs.length === 0;
-      var activeFyLv = state.forYouLevel || state.level;
+      var activeFyLv = state.forYouLevel || 'All';
       var forYouHeading = isFirstTime
-        ? 'For you (' + activeFyLv + ')'
+        ? 'For you (' + (activeFyLv === 'All' ? 'All Levels' : activeFyLv) + ')'
         : 'For you — Based on your preferences';
       var forYouBadge = isFirstTime ? 'Mode: Educational' : 'Mode: Preferences';
       var forYouSub = isFirstTime
@@ -1170,13 +1189,18 @@
           '<div id="video-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">' + gridContent + '</div></div>';
       }
 
-      // For you view: show 6 videos, with Level pills + Shuffle
-      var recList = forYouResults.length > 0 ? forYouResults.slice(0, 6) : VIDEOS.slice(0, 6);
-      var levelBtns = LEVELS.map(function(lv) {
+      // For you view: show unlimited YouTube videos, with All + Level pills + Shuffle
+      var recList = forYouResults.length > 0 ? forYouResults : VIDEOS.slice(0, 6);
+      var levelBtns = ['All'].concat(LEVELS).map(function(lv) {
         var active = activeFyLv === lv;
-        return '<button onclick="state.forYouLevel=\'' + lv + '\'; forYouResults=[]; saveState(); render(); fetchForYouYouTube();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" ' +
-          'style="background: ' + (active ? 'var(--primary-hover)' : 'var(--surface)') + '; color: ' + (active ? 'var(--primary-text)' : 'var(--text)') + '; border-color: ' + (active ? 'var(--primary-hover)' : 'var(--border)') + ';">' + lv + '</button>';
+        var label = lv === 'All' ? t('allLevels') : lv;
+        return '<button onclick="state.forYouLevel=\'' + lv + '\'; forYouResults=[]; forYouNextPageToken=\'\'; saveState(); render(); fetchForYouYouTube(false);" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition-all" ' +
+          'style="background: ' + (active ? 'var(--primary-hover)' : 'var(--surface)') + '; color: ' + (active ? 'var(--primary-text)' : 'var(--text)') + '; border-color: ' + (active ? 'var(--primary-hover)' : 'var(--border)') + ';">' + label + '</button>';
       }).join('');
+
+      var loadMoreBtn = forYouNextPageToken
+        ? '<button onclick="fetchForYouYouTube(true)" class="choco-btn px-6 py-2.5 text-sm">Load More Videos</button>'
+        : '';
 
       return '<div>' + topToggle +
         '<div class="sticky-note p-5 pt-7 mb-6"><div class="washi-tape tape-2"></div>' +
@@ -1186,10 +1210,11 @@
         '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background: var(--primary); color: var(--primary-text);">' + forYouBadge + '</span>' +
         '</div><p class="text-xs font-bold mt-0.5" style="color: var(--muted);">' + forYouSub + '</p></div>' +
         '<div class="flex flex-wrap items-center gap-1.5">' + levelBtns +
-        '<button onclick="state.recSeed++; forYouResults=[]; fetchForYouYouTube(); saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>' +
+        '<button onclick="state.recSeed++; forYouResults=[]; forYouNextPageToken=\'\'; fetchForYouYouTube(false); saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>' +
         resetBtnHtml + '</div></div>' +
         '<div id="for-you-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">' +
-        recList.map(renderVideoCard).join('') + '</div></div></div>';
+        recList.map(renderVideoCard).join('') + '</div>' +
+        '<div id="for-you-load-more" class="mt-6 text-center">' + loadMoreBtn + '</div></div></div>';
     }
 
     /* =========================================================
@@ -1514,7 +1539,12 @@
       else if (state.tab === 'settings') app.innerHTML = renderSettings();
     }
 
-    window.addEventListener('DOMContentLoaded', render);
+    window.addEventListener('DOMContentLoaded', function() {
+      render();
+      if (state.tab === 'videos' && state.videosView === 'recommended' && forYouResults.length === 0) {
+        fetchForYouYouTube(false);
+      }
+    });
   </script>
 </body>
 </html>
