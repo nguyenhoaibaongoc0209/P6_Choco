@@ -24,7 +24,8 @@ export default {
     try {
       const query = (url.searchParams.get('q') || 'english conversation').trim();
       const level = (url.searchParams.get('level') || '').trim();
-      const maxResults = url.searchParams.get('max') || '9';
+      const maxResults = url.searchParams.get('max') || '12';
+      const pageToken = (url.searchParams.get('pageToken') || '').trim();
 
       if (!env.CHOCO_YOUTUBE_API_KEY) {
         return new Response(
@@ -41,6 +42,8 @@ export default {
       ytUrl.searchParams.set('videoEmbeddable', 'true');
       ytUrl.searchParams.set('maxResults', maxResults);
       ytUrl.searchParams.set('q', searchQuery);
+      ytUrl.searchParams.set('relevanceLanguage', 'en');
+      if (pageToken) ytUrl.searchParams.set('pageToken', pageToken);
       ytUrl.searchParams.set('key', env.CHOCO_YOUTUBE_API_KEY);
 
       const ytRes = await fetch(ytUrl.toString());
@@ -72,7 +75,7 @@ export default {
           vocab: [],
         }));
 
-      return new Response(JSON.stringify({ videos }), {
+      return new Response(JSON.stringify({ videos, nextPageToken: data.nextPageToken || '' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     } catch (err) {
