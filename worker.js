@@ -1,12 +1,3 @@
-/**
- * Cloudflare Worker proxy for Choco.
- * Keeps your YouTube API key hidden inside Cloudflare's environment secrets.
- *
- * Setup in Cloudflare Dashboard:
- * 1. Settings -> Variables & Secrets -> Add a Secret named: CHOCO_YOUTUBE_API_KEY
- * 2. Paste your Google YouTube Data API v3 key as the value and deploy.
- */
-
 export default {
   async fetch(request, env) {
     const corsHeaders = {
@@ -21,8 +12,6 @@ export default {
 
     const url = new URL(request.url);
 
-    // Only intercept /api/search for YouTube API calls.
-    // All other requests (/, /index.html, etc.) serve your static assets.
     if (url.pathname !== '/api/search') {
       if (env.ASSETS) {
         return env.ASSETS.fetch(request);
@@ -33,6 +22,7 @@ export default {
     try {
       const query = (url.searchParams.get('q') || 'english conversation').trim();
       const level = (url.searchParams.get('level') || '').trim();
+      const maxResults = url.searchParams.get('max') || '9';
 
       if (!env.CHOCO_YOUTUBE_API_KEY) {
         return new Response(
@@ -41,12 +31,13 @@ export default {
         );
       }
 
-      const searchQuery = level ? `${query} ${level} English` : query;
+      // If level is empty (unrestricted search), search EXACTLY what the user typed
+      const searchQuery = level ? `${query} ${level}` : query;
       const ytUrl = new URL('https://www.googleapis.com/youtube/v3/search');
       ytUrl.searchParams.set('part', 'snippet');
       ytUrl.searchParams.set('type', 'video');
       ytUrl.searchParams.set('videoEmbeddable', 'true');
-      ytUrl.searchParams.set('maxResults', '6');
+      ytUrl.searchParams.set('maxResults', maxResults);
       ytUrl.searchParams.set('q', searchQuery);
       ytUrl.searchParams.set('key', env.CHOCO_YOUTUBE_API_KEY);
 
@@ -67,7 +58,7 @@ export default {
           id: item.id.videoId,
           title: item.snippet.title,
           channel: item.snippet.channelTitle,
-          level: level || 'A2',
+          level: level || 'All',
           duration: 'YouTube',
           variant: idx % 6,
           thumbnailUrl:
