@@ -23,7 +23,7 @@ export default {
 
     try {
       const query = (url.searchParams.get('q') || 'english conversation').trim();
-      const level = (url.searchParams.get('level') || '').trim();
+      const level = (url.searchParams.get('level') || '').trim().toUpperCase();
       const maxResults = url.searchParams.get('max') || '12';
       const pageToken = (url.searchParams.get('pageToken') || '').trim();
 
@@ -35,7 +35,7 @@ export default {
       }
 
       // If level is empty (unrestricted search), search EXACTLY what the user typed
-      const searchQuery = level ? `${query} ${level}` : query;
+      const searchQuery = level ? `${query}` : query;
       const ytUrl = new URL('https://www.googleapis.com/youtube/v3/search');
       ytUrl.searchParams.set('part', 'snippet');
       ytUrl.searchParams.set('type', 'video');
