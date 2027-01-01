@@ -23,6 +23,15 @@ export default {
 
     try {
       const url = new URL(request.url);
+
+      // Only handle API search requests at /api/search; pass everything else to static assets
+      if (url.pathname !== '/api/search') {
+        if (env.ASSETS) {
+          return env.ASSETS.fetch(request);
+        }
+        return new Response('Not found', { status: 404, headers: corsHeaders });
+      }
+
       const query = url.searchParams.get('q') || 'english conversation';
       const level = url.searchParams.get('level') || '';
 
