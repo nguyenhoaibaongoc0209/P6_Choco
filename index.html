@@ -854,6 +854,8 @@
     var audioChunks = [];
     var recordedAudioUrl = '';
     var recordedAudioEl = null;
+    var sentenceTransCache = {};
+    var transcriptStatus = {};
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1086,6 +1088,75 @@
       saveState();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      fetchVideoTranscript(videoId);
+    }
+
+    async function fetchVideoTranscript(videoId) {
+      var vid = VIDEOS.find(function(v) { return v.id === videoId; });
+      if (!vid || !vid.videoUrl) return;
+      if (transcriptStatus[videoId] === 'loading' || transcriptStatus[videoId] === 'loaded') return;
+
+      transcriptStatus[videoId] = 'loading';
+      if (state.tab === 'studio' && state.activeVideoId === videoId) render();
+
+      try {
+        var res = await fetch('/api/transcript?id=' + encodeURIComponent(videoId));
+        var ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.indexOf('application/json') !== -1) {
+          var data = await res.json();
+          if (Array.isArray(data.segments) && data.segments.length > 0) {
+            vid.sentences = data.segments.map(function(seg) {
+              return { en: seg.text, start: seg.start, dur: seg.dur, trans: {} };
+            });
+            transcriptStatus[videoId] = 'loaded';
+          } else {
+            transcriptStatus[videoId] = data.error || 'No captions available for this video.';
+          }
+        } else {
+          transcriptStatus[videoId] = 'Transcript service unavailable.';
+        }
+      } catch (e) {
+        transcriptStatus[videoId] = 'Could not load captions.';
+      }
+
+      if (state.tab === 'studio' && state.activeVideoId === videoId) {
+        render();
+        if (state.showTrans) translateActiveSentence();
+      }
+    }
+
+    async function translateActiveSentence() {
+      if (!state.showTrans) return;
+      var targetLang = state.transLang || 'vi';
+      if (targetLang === 'en') return;
+
+      var vid = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
+      var sentIdx = Math.min(state.sentenceIdx, Math.max(0, vid.sentences.length - 1));
+      var sent = vid.sentences[sentIdx];
+      if (!sent || !sent.en) return;
+      if (sent.trans && sent.trans[targetLang]) return;
+
+      var cacheKey = sent.en + '|' + targetLang;
+      if (sentenceTransCache[cacheKey]) {
+        if (!sent.trans) sent.trans = {};
+        sent.trans[targetLang] = sentenceTransCache[cacheKey];
+        if (state.tab === 'studio') render();
+        return;
+      }
+
+      try {
+        var res = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(sent.en) + '&langpair=en|' + encodeURIComponent(targetLang));
+        if (res.ok) {
+          var data = await res.json();
+          if (data && data.responseData && data.responseData.translatedText) {
+            var translated = data.responseData.translatedText;
+            sentenceTransCache[cacheKey] = translated;
+            if (!sent.trans) sent.trans = {};
+            sent.trans[targetLang] = translated;
+            if (state.tab === 'studio' && state.activeVideoId === vid.id) render();
+          }
+        }
+      } catch (e) {}
     }
 
     function searchWithTopic(query, topic) {
@@ -1327,7 +1398,9 @@
       var sentIdx = Math.min(state.sentenceIdx, Math.max(0, video.sentences.length - 1));
       var currentSent = video.sentences[sentIdx] || { en: 'Tap CC to follow along.', trans: { vi: 'Nhấn CC để theo dõi.' } };
       var words = currentSent.en.split(' ');
-      var transText = currentSent.trans[state.transLang] || currentSent.trans.vi || currentSent.en;
+      var transText = (currentSent.trans && currentSent.trans[state.transLang])
+        ? currentSent.trans[state.transLang]
+        : (state.transLang === 'en' ? currentSent.en : 'Translating...');
       var focus = state.studioFocusSkill || 'reading';
 
       var studioSkills = [
@@ -1355,7 +1428,12 @@
         var transHtml = state.showTrans
           ? '<p class="text-sm font-bold mt-2" style="color: var(--primary);">' + transText + '</p>'
           : '';
+        var capStatus = transcriptStatus[video.id];
+        var capNote = (video.videoUrl && capStatus && capStatus !== 'loaded')
+          ? '<p class="text-xs font-bold mb-2" style="color: var(--muted);">' + (capStatus === 'loading' ? 'Loading English captions...' : capStatus) + '</p>'
+          : '';
         ccHtml = '<div class="p-5 text-center border-t-2" style="border-color: var(--border); background: var(--note);">' +
+          capNote +
           '<div class="text-lg sm:text-xl font-bold leading-relaxed mb-1">' + wordSpans + '</div>' + transHtml + '</div>';
       }
 
@@ -1446,7 +1524,7 @@
         '<div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">' +
         '<div class="flex gap-2 pointer-events-auto">' +
         '<button onclick="state.showCC=!state.showCC; saveState(); render();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ' + (state.showCC ? 'var(--primary-hover)' : 'var(--note)') + '; color: ' + (state.showCC ? 'var(--primary-text)' : 'var(--text)') + ';">' + t('showCC') + '</button>' +
-        '<button onclick="state.showTrans=!state.showTrans; saveState(); render();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ' + (state.showTrans ? 'var(--primary-hover)' : 'var(--note)') + '; color: ' + (state.showTrans ? 'var(--primary-text)' : 'var(--text)') + ';">' + t('showTrans') + ' (' + TRANS_LANG_NAMES[state.transLang] + ')</button>' +
+        '<button onclick="state.showTrans=!state.showTrans; saveState(); render(); if(state.showTrans) translateActiveSentence();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ' + (state.showTrans ? 'var(--primary-hover)' : 'var(--note)') + '; color: ' + (state.showTrans ? 'var(--primary-text)' : 'var(--text)') + ';">' + t('showTrans') + ' (' + TRANS_LANG_NAMES[state.transLang] + ')</button>' +
         '</div><span class="px-3 py-1.5 rounded-xl text-xs font-extrabold" style="background: rgba(45,28,18,0.72); color: #fff;">' + (sentIdx + 1) + ' / ' + video.sentences.length + '</span></div></div>' +
         ccHtml + '</div>' + sectionHtml + '</div>';
     }
@@ -1481,6 +1559,7 @@
       state.sentenceIdx++;
       saveState();
       render();
+      if (state.showTrans) translateActiveSentence();
     }
 
     function playRecordedVoice() {
