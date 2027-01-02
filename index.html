@@ -523,6 +523,13 @@
           '<path d="M18.5 5.5L22.5 9.5L10.5 21.5H6.5V17.5L18.5 5.5Z"/>' +
           '<path d="M15.5 8.5L19.5 12.5"/></svg>';
       },
+      voicePlay: function(size) {
+        size = size || 20;
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M11 5L6 9H3v6h3l5 4V5z"/>' +
+          '<path d="M15.5 8.5a5 5 0 0 1 0 7"/>' +
+          '<path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>';
+      },
       note: function(size) {
         size = size || 20;
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
@@ -840,6 +847,13 @@
     var isSearchingYT = false;
     var isLoadingForYou = false;
     var forYouNextPageToken = '';
+    var recognition = null;
+    var micTranscript = '';
+    var micStatus = '';
+    var mediaRecorder = null;
+    var audioChunks = [];
+    var recordedAudioUrl = '';
+    var recordedAudioEl = null;
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1349,6 +1363,34 @@
       if (focus === 'reading') {
         sectionHtml = '<div class="flex justify-end"><button onclick="openSoloSkill(\'speaking\')" class="choco-btn px-6 py-2.5 text-sm">Next: Shadowing →</button></div>';
       } else if (focus === 'speaking') {
+        var micBtnLabel = state.micActive ? 'Stop Listening' : t('micPractice');
+        var micFeedbackHtml = '';
+        if (state.micActive || micTranscript || micStatus) {
+          var targetWords = currentSent.en.split(/\s+/);
+          var spokenClean = (micTranscript || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+          var spokenSet = {};
+          spokenClean.forEach(function(w) { spokenSet[w] = true; });
+          var matchedCount = 0;
+          var compareSpans = targetWords.map(function(rawWord) {
+            var clean = rawWord.toLowerCase().replace(/[^a-z0-9']/g, '');
+            var isMatch = clean && spokenSet[clean];
+            if (isMatch) matchedCount++;
+            var colorStyle = isMatch
+              ? 'background: #DCE8D5; color: #2D3E26; border-radius: 8px; padding: 2px 6px;'
+              : (micTranscript ? 'opacity: 0.55; padding: 2px 4px;' : 'padding: 2px 4px;');
+            return '<span style="' + colorStyle + '">' + rawWord + '</span>';
+          }).join(' ');
+          var totalClean = targetWords.filter(function(w) { return w.replace(/[^a-z0-9']/gi, '').length > 0; }).length;
+          var scoreText = micTranscript && totalClean > 0 ? Math.round((matchedCount / totalClean) * 100) + '% matched' : '';
+          micFeedbackHtml = '<div class="mt-4 surface-card p-4 space-y-2">' +
+            '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--muted);">' + (state.micActive ? 'Listening...' : 'Your Pronunciation Check') + '</span>' +
+            (scoreText ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold" style="background: var(--primary); color: var(--primary-text);">' + scoreText + '</span>' : '') +
+            '</div>' +
+            '<div class="text-sm font-bold" style="color: var(--text);">You said: <span style="color: var(--primary);">' + (micTranscript || micStatus || 'Speak the sentence out loud...') + '</span></div>' +
+            '<div class="text-sm font-semibold leading-relaxed pt-1 border-t" style="border-color: var(--border);">' + compareSpans + '</div>' +
+            '</div>';
+        }
         sectionHtml = '<div class="sticky-note p-6 pt-8"><div class="washi-tape tape-2"></div>' +
           '<div class="flex flex-wrap items-center justify-between gap-4">' +
           '<div class="flex items-center gap-3">' +
@@ -1356,10 +1398,12 @@
           '<div><h3 class="font-display text-xl font-bold">' + t('shadowMode') + '</h3>' +
           '<p class="text-xs font-bold" style="color: var(--muted);">Auto-pauses after each sentence (' + (sentIdx + 1) + '/' + video.sentences.length + ')</p></div></div>' +
           '<div class="flex flex-wrap items-center gap-2.5">' +
-          '<button onclick="state.micActive=!state.micActive; saveState(); render();" class="choco-btn-soft px-4 py-2.5 text-sm flex items-center gap-2" style="' + (state.micActive ? 'background: var(--primary); color: var(--primary-text); border-color: var(--primary);' : '') + '">' + ICONS.mic(18) + ' ' + t('micPractice') + '</button>' +
-          '<button onclick="showToast(\'Replaying sentence...\')" class="choco-btn-soft px-4 py-2.5 text-sm flex items-center gap-2">' + ICONS.repeat(18) + ' ' + t('repeat') + '</button>' +
-          '<button onclick="nextSentence(\'' + video.id + '\')" class="choco-btn px-5 py-2.5 text-sm flex items-center gap-2">' + ICONS.play(16) + ' ' + t('playNext') + '</button>' +
+          '<button onclick="toggleMicPractice()" title="' + micBtnLabel + '" aria-label="' + micBtnLabel + '" class="choco-btn-soft w-11 h-11 flex items-center justify-center" style="' + (state.micActive ? 'background: var(--primary); color: var(--primary-text); border-color: var(--primary);' : '') + '">' + ICONS.mic(20) + '</button>' +
+          '<button onclick="showToast(\'Replaying sentence...\')" title="' + t('repeat') + '" aria-label="' + t('repeat') + '" class="choco-btn-soft w-11 h-11 flex items-center justify-center">' + ICONS.repeat(20) + '</button>' +
+          '<button onclick="playRecordedVoice()" title="Listen to your voice" aria-label="Listen to your voice" class="choco-btn-soft w-11 h-11 flex items-center justify-center" style="' + (recordedAudioUrl ? '' : 'opacity: 0.45;') + '">' + ICONS.voicePlay(20) + '</button>' +
+          '<button onclick="nextSentence(\'' + video.id + '\')" title="' + t('playNext') + '" aria-label="' + t('playNext') + '" class="choco-btn w-11 h-11 flex items-center justify-center">' + ICONS.play(20) + '</button>' +
           '</div></div>' +
+          micFeedbackHtml +
           '<div class="flex justify-end mt-4 pt-4 border-t-2" style="border-color: var(--border);"><button onclick="openSoloSkill(\'vocab\')" class="choco-btn px-6 py-2.5 text-sm">Next: Vocab & Grammar →</button></div></div>';
       } else if (focus === 'vocab' || focus === 'grammar') {
         var vocabItems = (video.vocab || []).map(function(item) {
@@ -1417,9 +1461,137 @@
         render();
         return;
       }
+      micTranscript = '';
+      micStatus = '';
+      if (recordedAudioUrl) {
+        URL.revokeObjectURL(recordedAudioUrl);
+        recordedAudioUrl = '';
+      }
+      if (recordedAudioEl) {
+        recordedAudioEl.pause();
+        recordedAudioEl = null;
+      }
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      if (state.micActive && recognition) {
+        try { recognition.stop(); } catch (e) {}
+        state.micActive = false;
+      }
       state.sentenceIdx++;
       saveState();
       render();
+    }
+
+    function playRecordedVoice() {
+      if (!recordedAudioUrl) {
+        showToast('Record your voice first using the Mic button!');
+        return;
+      }
+      if (recordedAudioEl) {
+        recordedAudioEl.pause();
+        recordedAudioEl.currentTime = 0;
+      }
+      recordedAudioEl = new Audio(recordedAudioUrl);
+      recordedAudioEl.play().catch(function() {
+        showToast('Could not play your recording.');
+      });
+    }
+
+    async function toggleMicPractice() {
+      if (state.micActive) {
+        if (recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          try { mediaRecorder.stop(); } catch (e) {}
+        }
+        state.micActive = false;
+        render();
+        return;
+      }
+
+      micTranscript = '';
+      micStatus = 'Listening... speak clearly into your mic!';
+      state.micActive = true;
+      render();
+
+      // 1st option: Record voice with MediaRecorder for playback
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = function(e) {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorder.onstop = function() {
+            if (audioChunks.length > 0) {
+              if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+              var blob = new Blob(audioChunks, { type: 'audio/webm' });
+              recordedAudioUrl = URL.createObjectURL(blob);
+            }
+            stream.getTracks().forEach(function(track) { track.stop(); });
+            render();
+          };
+          mediaRecorder.start();
+        } catch (err) {
+          micStatus = 'Microphone permission denied. Please allow mic access.';
+          state.micActive = false;
+          render();
+          return;
+        }
+      }
+
+      // 2nd option: Speech-to-Text word match with Web Speech API
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        micStatus = 'Recording saved! (Speech-to-Text needs Chrome or Edge.)';
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onresult = function(event) {
+        var text = '';
+        for (var i = 0; i < event.results.length; i++) {
+          text += event.results[i][0].transcript + ' ';
+        }
+        micTranscript = text.trim();
+        render();
+      };
+
+      recognition.onerror = function(event) {
+        if (event.error !== 'aborted') {
+          micStatus = 'Could not hear clearly (' + event.error + '). You can still play back your voice!';
+        }
+        state.micActive = false;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          try { mediaRecorder.stop(); } catch (e) {}
+        }
+        render();
+      };
+
+      recognition.onend = function() {
+        state.micActive = false;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          try { mediaRecorder.stop(); } catch (e) {}
+        }
+        if (!micTranscript && micStatus === 'Listening... speak clearly into your mic!') {
+          micStatus = 'Done! Tap the speaker icon to listen to your voice.';
+        }
+        render();
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        micStatus = 'Recording started! Tap Mic again to stop.';
+        render();
+      }
     }
 
     function toggleChosenWord(word) {
