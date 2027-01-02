@@ -26,6 +26,8 @@ export default {
       const level = (url.searchParams.get('level') || '').trim().toUpperCase();
       const maxResults = url.searchParams.get('max') || '12';
       const pageToken = (url.searchParams.get('pageToken') || '').trim();
+      // 'short' = under 4 min (great for shadowing!), 'medium' = 4-20 min, 'any' = unrestricted
+      const duration = (url.searchParams.get('duration') || 'any').trim().toLowerCase();
 
       if (!env.CHOCO_YOUTUBE_API_KEY) {
         return new Response(
@@ -34,8 +36,7 @@ export default {
         );
       }
 
-      // If level is empty (unrestricted search), search EXACTLY what the user typed
-      const searchQuery = level ? `${query}` : query;
+      const searchQuery = query;
       const ytUrl = new URL('https://www.googleapis.com/youtube/v3/search');
       ytUrl.searchParams.set('part', 'snippet');
       ytUrl.searchParams.set('type', 'video');
@@ -43,6 +44,9 @@ export default {
       ytUrl.searchParams.set('maxResults', maxResults);
       ytUrl.searchParams.set('q', searchQuery);
       ytUrl.searchParams.set('relevanceLanguage', 'en');
+      if (duration === 'short' || duration === 'medium' || duration === 'long') {
+        ytUrl.searchParams.set('videoDuration', duration);
+      }
       if (pageToken) ytUrl.searchParams.set('pageToken', pageToken);
       ytUrl.searchParams.set('key', env.CHOCO_YOUTUBE_API_KEY);
 
@@ -64,7 +68,7 @@ export default {
           title: item.snippet.title,
           channel: item.snippet.channelTitle,
           level: level || 'All',
-          duration: 'YouTube',
+          duration: duration === 'short' ? 'Short' : (duration === 'medium' ? '4–20 min' : 'YouTube'),
           variant: idx % 6,
           thumbnailUrl:
             item.snippet.thumbnails?.high?.url ||
