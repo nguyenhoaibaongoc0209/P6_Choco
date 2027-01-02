@@ -944,19 +944,17 @@
        ========================================================= */
     function renderHome() {
       if (!state.homeSub) {
-        return '<div class="w-full max-w-4xl mx-auto">' +
-          '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">' +
-          '<button onclick="state.homeSub=\'level\'; saveState(); render();" class="sticky-note sticky-note-btn p-10 pt-12 text-center overflow-visible min-h-[300px] sm:min-h-[340px] flex flex-col items-center justify-center w-full">' +
-          '<div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-5 relative z-10" style="background: var(--surface); color: var(--primary);">' + ICONS.level(52) + '</div>' +
-          '<h2 class="font-display text-3xl sm:text-4xl font-bold mb-2 relative z-10">' + t('level') + '</h2>' +
-          '<p class="text-sm sm:text-base font-bold relative z-10" style="color: var(--muted);">' + t('levelDesc') + '</p>' +
-          '<span class="mt-4 inline-block px-4 py-1.5 rounded-full text-xs font-extrabold relative z-10" style="background: var(--primary); color: var(--primary-text);">' + state.level + '</span>' +
-          '</button>' +
-          '<button onclick="navigate(\'videos\');" class="sticky-note sticky-note-btn p-10 pt-12 text-center overflow-visible min-h-[300px] sm:min-h-[340px] flex flex-col items-center justify-center w-full">' +
-          '<div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-5 relative z-10" style="background: var(--surface); color: var(--primary);">' + ICONS.videoBig(52) + '</div>' +
-          '<h2 class="font-display text-3xl sm:text-4xl font-bold mb-2 relative z-10">' + t('video') + '</h2>' +
-          '<p class="text-sm sm:text-base font-bold relative z-10" style="color: var(--muted);">' + t('videoDesc') + '</p>' +
-          '</button></div></div>';
+        return '<div class="w-full">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">' +
+          '<button onclick="state.homeSub=\'level\'; saveState(); render();" class="sticky-note sticky-note-btn p-12 sm:p-14 text-center flex flex-col items-center justify-center min-h-[300px] sm:min-h-[340px] w-full">' +
+          '<div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-5" style="background: var(--surface); color: var(--primary);">' + ICONS.level(46) + '</div>' +
+          '<h2 class="font-display text-3xl sm:text-4xl font-bold">' + t('level') + '</h2>' +
+          '<p class="text-sm sm:text-base font-bold mt-2" style="color: var(--muted);">' + t('levelDesc') + ' (' + state.level + ')</p></button>' +
+          '<button onclick="navigate(\'videos\');" class="sticky-note sticky-note-btn p-12 sm:p-14 text-center flex flex-col items-center justify-center min-h-[300px] sm:min-h-[340px] w-full">' +
+          '<div class="w-20 h-20 rounded-3xl flex items-center justify-center mb-5" style="background: var(--surface); color: var(--primary);">' + ICONS.videoBig(46) + '</div>' +
+          '<h2 class="font-display text-3xl sm:text-4xl font-bold">' + t('video') + '</h2>' +
+          '<p class="text-sm sm:text-base font-bold mt-2" style="color: var(--muted);">' + t('videoDesc') + '</p></button>' +
+          '</div></div>';
       }
 
       var backHtml = function(target) {
