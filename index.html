@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -537,6 +538,15 @@
           '<line x1="8" y1="13" x2="16" y2="13"/>' +
           '<line x1="8" y1="17" x2="13" y2="17"/></svg>';
       },
+      shuffle: function(size) {
+        size = size || 18;
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M16 3h5v5"/>' +
+          '<path d="M4 20L21 3"/>' +
+          '<path d="M21 16v5h-5"/>' +
+          '<path d="M15 15l6 6"/>' +
+          '<path d="M4 4l5 5"/></svg>';
+      },
       sparkles: function(size) {
         size = size || 26;
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
@@ -874,6 +884,8 @@
       writingDraft: '',
       writingFeedback: '',
       learnedWords: ['morning', 'warm', 'cozy', 'goal', 'habit'],
+      learnedWordsByDate: {},
+      usedWords: {},
       stamps: {},
       paragraphDraft: '',
       paragraphFeedback: '',
@@ -907,6 +919,45 @@
     var recordedAudioEl = null;
     var sentenceTransCache = {};
     var transcriptStatus = {};
+
+    function getTodayKey() {
+      var today = new Date();
+      return today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    }
+
+    function formatDateLabel(dateKey) {
+      var parts = String(dateKey).split('-');
+      if (parts.length !== 3) return dateKey;
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+
+    function ensureWordInDateLog(word, dateKey) {
+      if (!word) return;
+      if (!state.learnedWordsByDate || typeof state.learnedWordsByDate !== 'object') {
+        state.learnedWordsByDate = {};
+      }
+      var key = dateKey || getTodayKey();
+      if (!Array.isArray(state.learnedWordsByDate[key])) {
+        state.learnedWordsByDate[key] = [];
+      }
+      var clean = String(word).trim();
+      var exists = state.learnedWordsByDate[key].some(function(w) { return w.toLowerCase() === clean.toLowerCase(); });
+      if (!exists) {
+        state.learnedWordsByDate[key].push(clean);
+      }
+      if (state.learnedWords.indexOf(clean) === -1) {
+        state.learnedWords.push(clean);
+      }
+    }
+
+    function markWordsAsUsed(words) {
+      if (!state.usedWords || typeof state.usedWords !== 'object') {
+        state.usedWords = {};
+      }
+      (words || []).forEach(function(w) {
+        if (w) state.usedWords[String(w).toLowerCase()] = true;
+      });
+    }
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1421,7 +1472,7 @@
         durToggleBtn +
         '</div><p class="text-xs font-bold mt-0.5" style="color: var(--muted);">' + forYouSub + '</p></div>' +
         '<div class="flex flex-wrap items-center gap-1.5">' + levelBtns +
-        '<button onclick="state.recSeed++; forYouResults=[]; forYouNextPageToken=\'\'; fetchForYouYouTube(false); saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>' +
+        '<button onclick="state.recSeed++; forYouResults=[]; forYouNextPageToken=\'\'; fetchForYouYouTube(false); saveState(); render();" title="Shuffle videos" aria-label="Shuffle videos" class="choco-btn-soft p-1.5 flex items-center justify-center">' + ICONS.shuffle(16) + '</button>' +
         '<button onclick="openLevelGuide()" title="Video Level Guide" aria-label="Video Level Guide" class="choco-btn-soft p-1.5 flex items-center justify-center">' + ICONS.note(16) + '</button>' +
         '</div></div>' +
         '<div id="for-you-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">' +
@@ -1634,9 +1685,7 @@
 
     function saveBuddyWord(word) {
       if (!word) return;
-      if (state.learnedWords.indexOf(word) === -1) {
-        state.learnedWords.push(word);
-      }
+      ensureWordInDateLog(word);
       // Also add it right into the active video's Vocabulary list so it appears immediately!
       var vid = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
       if (!Array.isArray(vid.vocab)) vid.vocab = [];
@@ -1662,20 +1711,22 @@
       var out = document.getElementById('dict-buddy-result');
       if (inp) { inp.value = ''; inp.focus(); }
       if (out) out.innerHTML = '';
+      var xb = document.getElementById('buddy-clear-x');
+      if (xb) xb.style.display = 'none';
     }
 
     function buildStudioControlsHTML(video, sentIdx) {
       var safeVal = (buddyInputText || '').replace(/"/g, '&quot;');
       return '<div class="p-4 sm:p-5 border-t-2 space-y-3" style="border-color: var(--border); background: var(--note);">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2">' +
-        '<div class="flex items-center gap-2">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
         '<span class="font-display text-base font-bold" style="color: var(--primary);">Dictionary Buddy</span>' +
         '<span class="text-xs font-bold" style="color: var(--muted);">Turn on YouTube CC above, then type any word or sentence here!</span>' +
         '</div>' +
-        '<button onclick="clearDictionaryBuddy()" class="choco-btn-soft px-3 py-1 text-xs">Clear</button>' +
-        '</div>' +
         '<div class="flex flex-col sm:flex-row gap-2">' +
-        '<input id="dict-buddy-input" type="text" value="' + safeVal + '" oninput="buddyInputText=this.value;" onkeydown="if(event.key===\'Enter\') runDictionaryBuddy();" placeholder="Type a word or paste a sentence..." class="flex-1 px-4 py-2.5 rounded-2xl border-2 outline-none font-bold text-sm" style="background: var(--surface); border-color: var(--border); color: var(--text);" />' +
+        '<div class="relative flex-1">' +
+        '<input id="dict-buddy-input" type="text" value="' + safeVal + '" oninput="buddyInputText=this.value; var xb=document.getElementById(\'buddy-clear-x\'); if(xb) xb.style.display=this.value.length?\'flex\':\'none\';" onkeydown="if(event.key===\'Enter\') runDictionaryBuddy();" placeholder="Type a word or paste a sentence..." class="w-full pl-4 pr-10 py-2.5 rounded-2xl border-2 outline-none font-bold text-sm" style="background: var(--surface); border-color: var(--border); color: var(--text);" />' +
+        '<button id="buddy-clear-x" type="button" onclick="clearDictionaryBuddy()" aria-label="Clear" style="display:' + (safeVal ? 'flex' : 'none') + '; background: var(--border); color: var(--text);" class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full items-center justify-center text-xs font-extrabold">✕</button>' +
+        '</div>' +
         '<button onclick="runDictionaryBuddy()" class="choco-btn px-5 py-2.5 text-sm whitespace-nowrap">Define & Translate</button>' +
         '</div>' +
         '<div id="dict-buddy-result">' + buddyResultHTML + '</div>' +
@@ -1721,8 +1772,10 @@
         var vocabItems = (video.vocab || []).map(function(item) {
           var chosen = state.chosenWords.indexOf(item.word) !== -1;
           var known = !!state.knownWords[item.word];
+          var isUsed = !!(state.usedWords && state.usedWords[item.word.toLowerCase()]);
+          var usedTick = isUsed ? '<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-extrabold" style="background: var(--primary); color: var(--primary-text);" title="Used in writing">✓</span>' : '';
           return '<div class="surface-card p-3.5 flex flex-wrap items-center justify-between gap-2">' +
-            '<div><div class="font-display text-lg font-bold">' + item.word + ' <span class="text-xs font-bold" style="color: var(--muted);">(' + item.pos + ')</span></div>' +
+            '<div><div class="font-display text-lg font-bold flex items-center flex-wrap">' + item.word + usedTick + ' <span class="text-xs font-bold ml-1.5" style="color: var(--muted);">(' + item.pos + ')</span></div>' +
             '<div class="text-xs font-semibold" style="color: var(--muted);">' + item.def + '</div></div>' +
             '<div class="flex gap-2">' +
             '<button onclick="toggleChosenWord(\'' + item.word + '\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2" style="background: ' + (chosen ? 'var(--primary)' : 'var(--note)') + '; color: ' + (chosen ? 'var(--primary-text)' : 'var(--text)') + '; border-color: ' + (chosen ? 'var(--primary)' : 'var(--border)') + ';">' + (chosen ? 'Picked' : 'Pick') + '</button>' +
@@ -1739,7 +1792,7 @@
           '<h3 class="font-display text-xl font-bold">' + t('grammarTitle') + '</h3>' +
           '<span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold" style="background: var(--primary); color: var(--primary-text);">' + gData.level + '</span>' +
           '</div>' +
-          '<button onclick="shuffleGrammarTip()" class="choco-btn-soft px-3 py-1 text-xs">Shuffle (' + gData.num + '/' + gData.total + ')</button>' +
+          '<button onclick="shuffleGrammarTip()" title="Shuffle grammar rule" aria-label="Shuffle grammar rule" class="choco-btn-soft px-2.5 py-1 text-xs inline-flex items-center gap-1">' + ICONS.shuffle(14) + '<span>' + gData.num + '/' + gData.total + '</span></button>' +
           '</div>' +
           '<div class="surface-card p-4 mb-4"><div class="font-display text-lg font-bold" style="color: var(--primary);">' + grammar.pattern + '</div><p class="text-sm font-semibold mt-1">' + grammar.desc + '</p></div>' +
           '<div class="p-4 rounded-2xl border-2 border-dashed mb-3" style="border-color: var(--border); background: var(--bg);"><div class="text-xs font-extrabold uppercase mb-1" style="color: var(--muted);">Example</div><p class="text-base font-bold">' + grammar.example + '</p></div>' +
@@ -1749,9 +1802,20 @@
       }
 
       var fb = state.writingFeedback ? '<div class="surface-card p-3.5 mb-3 text-sm font-bold whitespace-pre-line" style="color: var(--primary);">' + state.writingFeedback + '</div>' : '';
+      var targetPills = state.chosenWords.map(function(w) {
+        var isUsed = !!(state.usedWords && state.usedWords[w.toLowerCase()]);
+        var tick = isUsed ? ' <span class="font-extrabold">✓</span>' : '';
+        return '<button type="button" onclick="insertTargetWord(\'' + w.replace(/'/g, "\\'") + '\')" title="Tap to insert into your writing" class="px-3 py-1 rounded-xl text-xs font-extrabold border-2 transition-all" style="background: ' + (isUsed ? 'var(--surface)' : 'var(--note)') + '; color: var(--text); border-color: ' + (isUsed ? 'var(--primary)' : 'var(--border)') + ';">' + w + tick + '</button>';
+      }).join('');
       return '<div class="sticky-note p-6 pt-8"><div class="washi-tape"></div>' +
-        '<h3 class="font-display text-xl font-bold mb-2">' + t('writingTitle') + '</h3>' +
-        '<p class="text-xs font-bold mb-3" style="color: var(--muted);">Target words: ' + (state.chosenWords.join(', ') || 'Pick words above') + '</p>' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+        '<h3 class="font-display text-xl font-bold">' + t('writingTitle') + '</h3>' +
+        '<button type="button" onclick="pickThreeWords()" class="choco-btn-soft px-3.5 py-1.5 text-xs font-extrabold">Pick 3 words</button>' +
+        '</div>' +
+        '<div class="flex flex-wrap items-center gap-1.5 mb-3">' +
+        '<span class="text-xs font-bold mr-1" style="color: var(--muted);">Target:</span>' +
+        (targetPills || '<span class="text-xs font-bold" style="color: var(--muted);">Tap "Pick 3 words" or pick above</span>') +
+        '</div>' +
         '<textarea id="studio-writing-input" oninput="state.writingDraft=this.value; saveState();" rows="3" placeholder="' + t('writingPlaceholder') + '" class="w-full p-4 rounded-2xl border-2 outline-none font-semibold text-sm mb-3" style="background: var(--surface); border-color: var(--border); color: var(--text);">' + state.writingDraft + '</textarea>' +
         fb + '<div class="flex flex-wrap gap-3">' +
         '<button onclick="checkWriting()" class="choco-btn-soft px-5 py-2.5 text-sm">' + t('checkWriting') + ' & Grammar</button>' +
@@ -2009,6 +2073,45 @@
       return 'Grammar tips (' + matches.length + '):\n' + lines.join('\n');
     }
 
+    function pickThreeWords() {
+      // Prioritize words from the newest dates first, and prefer unused words first
+      var dateKeys = Object.keys(state.learnedWordsByDate || {}).sort().reverse();
+      var ordered = [];
+      var seen = {};
+      dateKeys.forEach(function(dk) {
+        (state.learnedWordsByDate[dk] || []).forEach(function(w) {
+          var lw = w.toLowerCase();
+          if (!seen[lw]) { seen[lw] = true; ordered.push(w); }
+        });
+      });
+      (state.learnedWords || []).forEach(function(w) {
+        var lw = w.toLowerCase();
+        if (!seen[lw]) { seen[lw] = true; ordered.push(w); }
+      });
+
+      var unused = ordered.filter(function(w) { return !(state.usedWords && state.usedWords[w.toLowerCase()]); });
+      var used = ordered.filter(function(w) { return !!(state.usedWords && state.usedWords[w.toLowerCase()]); });
+      var picked = unused.concat(used).slice(0, 3);
+      if (!picked.length) {
+        showToast('Save some words from Dictionary Buddy first!');
+        return;
+      }
+      state.chosenWords = picked;
+      saveState();
+      updateStudioDynamic();
+    }
+
+    function insertTargetWord(word) {
+      var ta = document.getElementById('studio-writing-input');
+      if (!ta) return;
+      var cur = ta.value || '';
+      var sep = (cur && !/\s$/.test(cur)) ? ' ' : '';
+      ta.value = cur + sep + word;
+      state.writingDraft = ta.value;
+      saveState();
+      ta.focus();
+    }
+
     async function checkWriting() {
       var raw = (state.writingDraft || '').trim();
       if (!raw) {
@@ -2019,6 +2122,7 @@
       }
       var lower = raw.toLowerCase();
       var used = state.chosenWords.filter(function(w) { return lower.indexOf(w.toLowerCase()) !== -1; });
+      if (used.length) markWordsAsUsed(used);
       var vocabMsg = used.length
         ? 'Words used: ' + used.join(', ') + '.'
         : 'Try including at least one target word: ' + state.chosenWords.join(', ') + '.';
@@ -2042,8 +2146,11 @@
       var key = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
       state.stamps[key] = (state.stamps[key] || 0) + 1;
       state.chosenWords.forEach(function(w) {
-        if (state.learnedWords.indexOf(w) === -1) state.learnedWords.push(w);
+        ensureWordInDateLog(w, key);
       });
+      var draftLower = (state.writingDraft || '').toLowerCase();
+      var actuallyUsed = state.chosenWords.filter(function(w) { return draftLower.indexOf(w.toLowerCase()) !== -1; });
+      if (actuallyUsed.length) markWordsAsUsed(actuallyUsed);
       saveState();
       showToast(t('stampEarned'));
       render();
@@ -2158,9 +2265,7 @@
 
     function saveWordFromModal() {
       if (currentModalWord) {
-        if (state.learnedWords.indexOf(currentModalWord) === -1) {
-          state.learnedWords.push(currentModalWord);
-        }
+        ensureWordInDateLog(currentModalWord);
         var vid = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
         if (!Array.isArray(vid.vocab)) vid.vocab = [];
         var exists = vid.vocab.some(function(item) { return item.word.toLowerCase() === currentModalWord.toLowerCase(); });
@@ -2205,10 +2310,42 @@
           '<span class="text-xs font-extrabold" style="color: ' + (isToday ? 'var(--primary)' : 'var(--muted)') + ';">' + d + '</span>' +
           '<div class="flex flex-wrap gap-1 items-center justify-center">' + stampsHtml + '</div></div>');
       }
-      var wordChips = state.learnedWords.map(function(w) {
-        return '<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold" style="background: var(--surface); color: var(--text);">' + w + '</span>';
+      var dateMap = {};
+      if (state.learnedWordsByDate && typeof state.learnedWordsByDate === 'object') {
+        Object.keys(state.learnedWordsByDate).forEach(function(dk) {
+          dateMap[dk] = state.learnedWordsByDate[dk].slice();
+        });
+      }
+      // Make sure any older saved words without a date still show up under today's date
+      var mappedSet = {};
+      Object.keys(dateMap).forEach(function(dk) {
+        dateMap[dk].forEach(function(w) { mappedSet[w.toLowerCase()] = true; });
+      });
+      var unmapped = (state.learnedWords || []).filter(function(w) { return !mappedSet[w.toLowerCase()]; });
+      if (unmapped.length > 0) {
+        var todayKey = getTodayKey();
+        if (!Array.isArray(dateMap[todayKey])) dateMap[todayKey] = [];
+        unmapped.forEach(function(w) { dateMap[todayKey].push(w); });
+      }
+      var sortedDates = Object.keys(dateMap).sort().reverse();
+      var wordChips = sortedDates.map(function(dk) {
+        var chips = dateMap[dk].map(function(w) {
+          var isUsed = !!(state.usedWords && state.usedWords[w.toLowerCase()]);
+          var tick = isUsed ? ' <span class="font-extrabold">✓</span>' : '';
+          return '<button type="button" onclick="toggleChosenWord(\'' + w.replace(/'/g, "\\'") + '\'); showToast(\'Target word updated!\');" class="px-2.5 py-1 rounded-xl text-xs font-extrabold border" style="background: ' + (isUsed ? 'var(--note)' : 'var(--surface)') + '; color: var(--text); border-color: ' + (isUsed ? 'var(--primary)' : 'var(--border)') + ';" title="' + (isUsed ? 'Already used — click to pick again' : 'Not used yet — click to pick') + '">' + w + tick + '</button>';
+        }).join('');
+        return '<div class="w-full mb-2.5 last:mb-0">' +
+          '<div class="text-[11px] font-extrabold mb-1" style="color: var(--muted);">day: ' + formatDateLabel(dk) + '</div>' +
+          '<div class="flex flex-wrap gap-1.5">' + chips + '</div></div>';
       }).join('');
       var pfb = state.paragraphFeedback ? '<div class="surface-card p-3 mb-3 text-xs font-bold whitespace-pre-line" style="color: var(--primary);">' + state.paragraphFeedback + '</div>' : '';
+      var paraChallenge = getParagraphChallenge();
+      var paraWordPills = paraChallenge.words.map(function(item) {
+        var isUsed = !!(state.usedWords && state.usedWords[item.word.toLowerCase()]);
+        var tick = isUsed ? ' ✓' : '';
+        var recTag = item.recommended ? '+ ' : '';
+        return '<button type="button" onclick="insertParagraphWord(\'' + item.word.replace(/'/g, "\\'") + '\')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold border" style="background: ' + (isUsed ? 'var(--note)' : (item.recommended ? 'var(--bg)' : 'var(--surface)')) + '; color: var(--text); border-color: ' + (isUsed ? 'var(--primary)' : 'var(--border)') + ';" title="' + (item.recommended ? 'Recommended bonus word' : (isUsed ? 'Already used' : 'Unused word from your list')) + '">' + recTag + item.word + tick + '</button>';
+      }).join('');
 
       return '<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">' +
         '<div class="lg:col-span-2 sticky-note p-6 pt-8"><div class="washi-tape"></div>' +
@@ -2219,10 +2356,90 @@
         '<h2 class="font-display text-2xl font-bold mb-1">' + t('savedWordsTitle') + '</h2>' +
         '<p class="text-xs font-bold mb-3" style="color: var(--muted);">' + t('savedWordsHint') + '</p>' +
         '<div class="flex flex-wrap gap-1.5 mb-5">' + wordChips + '</div>' +
-        '<h3 class="font-display text-xl font-bold mb-1">' + t('paragraphTitle') + '</h3>' +
-        '<p class="text-xs font-bold mb-3" style="color: var(--muted);">' + t('paragraphDesc') + '</p>' +
-        '<textarea oninput="state.paragraphDraft=this.value; saveState();" rows="5" placeholder="Write your paragraph here..." class="w-full p-3.5 rounded-2xl border-2 outline-none text-sm font-semibold mb-3" style="background: var(--note); border-color: var(--border); color: var(--text);">' + state.paragraphDraft + '</textarea>' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
+        '<h3 class="font-display text-xl font-bold">' + t('paragraphTitle') + '</h3>' +
+        '<button type="button" onclick="shuffleParagraphTopic()" title="Shuffle topic" aria-label="Shuffle topic" class="choco-btn-soft p-1.5 flex items-center justify-center">' + ICONS.shuffle(14) + '</button>' +
+        '</div>' +
+        '<p class="text-xs font-bold mb-2" style="color: var(--muted);">Choose &amp; use <strong>8 words</strong> on the topic below (unused words first).</p>' +
+        '<div class="surface-card p-3 mb-3">' +
+        '<div class="text-xs font-extrabold mb-1.5" style="color: var(--primary);">Topic: ' + paraChallenge.topic + '</div>' +
+        '<div class="flex flex-wrap gap-1.5">' + paraWordPills + '</div>' +
+        '<div class="text-[10px] font-bold mt-1.5" style="color: var(--muted);">+ = recommended to reach 8 words &nbsp;•&nbsp; ✓ = already used</div>' +
+        '</div>' +
+        '<textarea id="para-writing-input" oninput="state.paragraphDraft=this.value; saveState();" rows="5" placeholder="Write your paragraph using the 8 words..." class="w-full p-3.5 rounded-2xl border-2 outline-none text-sm font-semibold mb-3" style="background: var(--note); border-color: var(--border); color: var(--text);">' + state.paragraphDraft + '</textarea>' +
         pfb + '</div><button onclick="checkParagraph()" class="choco-btn w-full py-3 text-sm">' + t('submitParagraph') + '</button></div></div>';
+    }
+
+    var PARA_TOPICS = [
+      { id: 'daily', name: 'Cozy Daily Routine', words: ['morning', 'warm', 'cozy', 'goal', 'habit', 'coffee', 'routine', 'journal', 'relax', 'evening', 'quiet', 'comfort'] },
+      { id: 'nature', name: 'Nature & Discovery', words: ['vertebrate', 'mold', 'scavenge', 'forest', 'habitat', 'species', 'observe', 'nature', 'survive', 'ecosystem', 'weather', 'explore'] },
+      { id: 'growth', name: 'Learning & Personal Growth', words: ['improve', 'confident', 'curious', 'advice', 'adapt', 'overcome', 'focus', 'practice', 'patience', 'progress', 'inspire', 'achieve'] },
+      { id: 'travel', name: 'A Memorable Trip', words: ['journey', 'excited', 'borrow', 'airport', 'ticket', 'explore', 'culture', 'delicious', 'adventure', 'souvenir', 'map', 'friendly'] }
+    ];
+
+    function getParagraphChallenge() {
+      var userWords = (state.learnedWords || []).slice();
+      var unused = userWords.filter(function(w) { return !(state.usedWords && state.usedWords[w.toLowerCase()]); });
+      var used = userWords.filter(function(w) { return !!(state.usedWords && state.usedWords[w.toLowerCase()]); });
+
+      // Score topics by how many unused user words they match, then total user words
+      var bestTopic = PARA_TOPICS[0];
+      var bestScore = -1;
+      PARA_TOPICS.forEach(function(tp) {
+        var score = 0;
+        var set = {};
+        tp.words.forEach(function(w) { set[w.toLowerCase()] = true; });
+        unused.forEach(function(w) { if (set[w.toLowerCase()]) score += 3; });
+        used.forEach(function(w) { if (set[w.toLowerCase()]) score += 1; });
+        if (score > bestScore) { bestScore = score; bestTopic = tp; }
+      });
+
+      // Allow user to override topic by shuffling
+      if (typeof state.paraTopicIdx === 'number' && state.paraTopicIdx >= 0) {
+        bestTopic = PARA_TOPICS[state.paraTopicIdx % PARA_TOPICS.length];
+      }
+
+      var target = [];
+      var seen = {};
+      function addW(word, isRecommended) {
+        var lw = word.toLowerCase();
+        if (seen[lw] || target.length >= 8) return;
+        seen[lw] = true;
+        target.push({ word: word, recommended: !!isRecommended });
+      }
+
+      var topicSet = {};
+      bestTopic.words.forEach(function(w) { topicSet[w.toLowerCase()] = true; });
+
+      // 1. Unused user words in topic
+      unused.forEach(function(w) { if (topicSet[w.toLowerCase()]) addW(w, false); });
+      // 2. Other unused user words
+      unused.forEach(function(w) { addW(w, false); });
+      // 3. Used user words in topic
+      used.forEach(function(w) { if (topicSet[w.toLowerCase()]) addW(w, false); });
+      // 4. Other used user words
+      used.forEach(function(w) { addW(w, false); });
+      // 5. Fill remaining slots up to 8 with recommended topic words
+      bestTopic.words.forEach(function(w) { addW(w, true); });
+
+      return { topic: bestTopic.name, words: target };
+    }
+
+    function shuffleParagraphTopic() {
+      state.paraTopicIdx = ((typeof state.paraTopicIdx === 'number' ? state.paraTopicIdx : 0) + 1) % PARA_TOPICS.length;
+      saveState();
+      render();
+    }
+
+    function insertParagraphWord(word) {
+      var ta = document.getElementById('para-writing-input');
+      if (!ta) return;
+      var cur = ta.value || '';
+      var sep = (cur && !/\s$/.test(cur)) ? ' ' : '';
+      ta.value = cur + sep + word;
+      state.paragraphDraft = ta.value;
+      saveState();
+      ta.focus();
     }
 
     async function checkParagraph() {
@@ -2234,8 +2451,14 @@
         return;
       }
       var lower = raw.toLowerCase();
-      var used = state.learnedWords.filter(function(w) { return lower.indexOf(w.toLowerCase()) !== -1; });
-      var vocabMsg = 'You used ' + used.length + ' learned word' + (used.length === 1 ? '' : 's') + (used.length ? ': ' + used.join(', ') : '') + '.';
+      var ch = getParagraphChallenge();
+      var pool = ch.words.map(function(item) { return item.word; });
+      state.learnedWords.forEach(function(w) {
+        if (pool.every(function(p) { return p.toLowerCase() !== w.toLowerCase(); })) pool.push(w);
+      });
+      var used = pool.filter(function(w) { return lower.indexOf(w.toLowerCase()) !== -1; });
+      if (used.length) markWordsAsUsed(used);
+      var vocabMsg = 'You used ' + used.length + ' / 8 target words' + (used.length ? ': ' + used.join(', ') : '') + '.';
 
       state.paragraphFeedback = vocabMsg + '\nChecking grammar...';
       saveState();
