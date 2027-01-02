@@ -1470,23 +1470,93 @@
       render();
     }
 
-    function openWordModal(cleanWord, videoId) {
+    var wordLookupCache = {};
+
+    async function openWordModal(cleanWord, videoId) {
+      var wordKey = (cleanWord || 'word').toLowerCase().trim();
       var vid = VIDEOS.find(function(v) { return v.id === videoId; }) || VIDEOS[0];
-      var match = (vid.vocab || []).find(function(v) { return v.word.toLowerCase() === cleanWord; }) || {
-        word: cleanWord || 'word', pos: 'vocab', def: 'A word from this video transcript.',
-        trans: { vi: cleanWord, ja: cleanWord, ko: cleanWord, es: cleanWord, fr: cleanWord, en: cleanWord }
-      };
-      currentModalWord = match.word;
-      document.getElementById('modal-word').textContent = match.word;
-      document.getElementById('modal-pos').textContent = match.pos;
-      document.getElementById('modal-def').textContent = match.def;
-      document.getElementById('modal-trans').textContent = match.trans[state.transLang] || match.trans.vi;
+      var localMatch = (vid.vocab || []).find(function(v) { return v.word.toLowerCase() === wordKey; });
+      var targetLang = state.transLang || 'vi';
+      var cacheKey = wordKey + '|' + targetLang;
+
+      currentModalWord = localMatch ? localMatch.word : wordKey;
+      document.getElementById('modal-word').textContent = currentModalWord;
       document.getElementById('modal-def-label').textContent = t('definition');
-      document.getElementById('modal-trans-label').textContent = t('translation') + ' (' + TRANS_LANG_NAMES[state.transLang] + ')';
+      document.getElementById('modal-trans-label').textContent = t('translation') + ' (' + (TRANS_LANG_NAMES[targetLang] || targetLang) + ')';
       document.getElementById('modal-save-btn').textContent = t('saveToList');
+
+      if (localMatch) {
+        document.getElementById('modal-pos').textContent = localMatch.pos || 'vocab';
+        document.getElementById('modal-def').textContent = localMatch.def || '';
+        document.getElementById('modal-trans').textContent = (localMatch.trans && localMatch.trans[targetLang]) ? localMatch.trans[targetLang] : 'Translating...';
+      } else if (wordLookupCache[cacheKey]) {
+        var cached = wordLookupCache[cacheKey];
+        document.getElementById('modal-pos').textContent = cached.pos;
+        document.getElementById('modal-def').textContent = cached.def;
+        document.getElementById('modal-trans').textContent = cached.trans;
+      } else {
+        document.getElementById('modal-pos').textContent = 'looking up...';
+        document.getElementById('modal-def').textContent = 'Loading definition...';
+        document.getElementById('modal-trans').textContent = 'Translating...';
+      }
+
       var m = document.getElementById('word-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+
+      // If we already have a full cached result, or localMatch already has the target translation, we're done
+      if (wordLookupCache[cacheKey] || (localMatch && localMatch.trans && localMatch.trans[targetLang])) {
+        return;
+      }
+
+      var fetchedPos = localMatch ? localMatch.pos : 'vocab';
+      var fetchedDef = localMatch ? localMatch.def : 'No definition found for "' + wordKey + '".';
+      var fetchedTrans = targetLang === 'en' ? wordKey : 'Translation unavailable';
+
+      var tasks = [];
+
+      // 1. Free Dictionary API for English meaning & part of speech
+      if (!localMatch) {
+        tasks.push(
+          fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(wordKey))
+            .then(function(res) { return res.ok ? res.json() : null; })
+            .then(function(data) {
+              if (Array.isArray(data) && data[0] && Array.isArray(data[0].meanings) && data[0].meanings[0]) {
+                var meaning = data[0].meanings[0];
+                if (meaning.partOfSpeech) fetchedPos = meaning.partOfSpeech;
+                if (Array.isArray(meaning.definitions) && meaning.definitions[0] && meaning.definitions[0].definition) {
+                  fetchedDef = meaning.definitions[0].definition;
+                }
+              }
+            })
+            .catch(function() {})
+        );
+      }
+
+      // 2. MyMemory free translation API for the selected target language
+      if (targetLang !== 'en') {
+        tasks.push(
+          fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(wordKey) + '&langpair=en|' + encodeURIComponent(targetLang))
+            .then(function(res) { return res.ok ? res.json() : null; })
+            .then(function(data) {
+              if (data && data.responseData && data.responseData.translatedText) {
+                fetchedTrans = data.responseData.translatedText;
+              }
+            })
+            .catch(function() {})
+        );
+      }
+
+      await Promise.all(tasks);
+
+      wordLookupCache[cacheKey] = { pos: fetchedPos, def: fetchedDef, trans: fetchedTrans };
+
+      // Only update the DOM if the modal is still showing this same word
+      if (currentModalWord.toLowerCase() === wordKey) {
+        document.getElementById('modal-pos').textContent = fetchedPos;
+        document.getElementById('modal-def').textContent = fetchedDef;
+        document.getElementById('modal-trans').textContent = fetchedTrans;
+      }
     }
 
     function closeWordModal() {
