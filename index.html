@@ -337,6 +337,46 @@
   <!-- ===== TOAST NOTIFICATION ===== -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl font-bold text-sm shadow-lg" style="background: var(--primary-hover); color: var(--primary-text);"></div>
 
+  <!-- ===== LEVEL GUIDE POPUP MODAL ===== -->
+  <div id="level-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(45, 28, 18, 0.42);" onclick="if(event.target===this) closeLevelGuide()">
+    <div class="sticky-note max-w-md w-full p-6 pt-8">
+      <div class="washi-tape tape-2"></div>
+      <div class="flex items-start justify-between gap-2 mb-4">
+        <div>
+          <h3 class="font-display text-2xl font-bold">Video Level Guide</h3>
+          <p class="text-xs font-bold" style="color: var(--muted);">What kind of content is in each level</p>
+        </div>
+        <button onclick="closeLevelGuide()" class="choco-btn-soft px-3 py-1.5 text-sm">✕</button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="surface-card p-3 flex gap-3 items-start">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold shrink-0" style="background: var(--primary-hover); color: var(--primary-text);">A1</span>
+          <p class="font-semibold">Simple kids' songs, easy basic English words, nursery rhymes</p>
+        </div>
+        <div class="surface-card p-3 flex gap-3 items-start">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold shrink-0" style="background: var(--primary-hover); color: var(--primary-text);">A2</span>
+          <p class="font-semibold">Slow English daily routine, simple cafe/travel English, easy vlogs</p>
+        </div>
+        <div class="surface-card p-3 flex gap-3 items-start">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold shrink-0" style="background: var(--primary-hover); color: var(--primary-text);">B1</span>
+          <p class="font-semibold">Short English story listening, daily life podcasts, everyday vlogs</p>
+        </div>
+        <div class="surface-card p-3 flex gap-3 items-start">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold shrink-0" style="background: var(--primary-hover); color: var(--primary-text);">B2</span>
+          <p class="font-semibold">TED-Ed, explainer video essays, interesting interviews</p>
+        </div>
+        <div class="surface-card p-3 flex gap-3 items-start">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold shrink-0" style="background: var(--primary-hover); color: var(--primary-text);">C1</span>
+          <p class="font-semibold">Debates/commentary, in-depth analysis, podcast discussions</p>
+        </div>
+        <div class="surface-card p-3 flex gap-3 items-start">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold shrink-0" style="background: var(--primary-hover); color: var(--primary-text);">C2</span>
+          <p class="font-semibold">Science documentaries, philosophy lectures, nature documentary narration</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== WORD POPOVER MODAL (for CC click) ===== -->
   <div id="word-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(45, 28, 18, 0.42);" onclick="if(event.target===this) closeWordModal()">
     <div class="sticky-note max-w-sm w-full p-6 pt-8">
@@ -482,6 +522,14 @@
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
           '<path d="M18.5 5.5L22.5 9.5L10.5 21.5H6.5V17.5L18.5 5.5Z"/>' +
           '<path d="M15.5 8.5L19.5 12.5"/></svg>';
+      },
+      note: function(size) {
+        size = size || 20;
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+          '<path d="M14 2v6h6"/>' +
+          '<line x1="8" y1="13" x2="16" y2="13"/>' +
+          '<line x1="8" y1="17" x2="13" y2="17"/></svg>';
       },
       sparkles: function(size) {
         size = size || 26;
@@ -1052,13 +1100,13 @@
       isLoadingForYou = true;
       var activeFyLv = state.forYouLevel || 'All';
       var LEVEL_TOPICS = {
-        All: ['english conversation vlog', 'english story listening', 'TED-Ed english'],
+        All: ['short english conversation', 'short english story listening', 'TED-Ed short'],
         A1: ['simple kids songs english', 'easy basic english words', 'nursery rhymes english'],
         A2: ['slow english daily routine', 'simple cafe travel english', 'easy english vlog'],
-        B1: ['short english story listening', 'daily life english podcast', 'everyday english vlog'],
-        B2: ['TED-Ed', 'english explainer video essay', 'interesting english interview'],
-        C1: ['english debate commentary', 'in depth analysis english', 'podcast discussion english'],
-        C2: ['science documentary english', 'philosophy lecture documentary', 'nature documentary narration']
+        B1: ['short english story listening', 'daily life english podcast clip', 'everyday english vlog'],
+        B2: ['TED-Ed', 'explainer video essay english', 'english interview clip'],
+        C1: ['english debate commentary clip', 'in depth analysis english', 'podcast discussion clip'],
+        C2: ['science documentary clip', 'philosophy lecture clip', 'nature documentary narration clip']
       };
       var pool = LEVEL_TOPICS[activeFyLv] || LEVEL_TOPICS.All;
       var picked = pool[(state.recSeed || 0) % pool.length];
@@ -1066,7 +1114,7 @@
       var levelParam = activeFyLv === 'All' ? '' : activeFyLv;
       var tokenParam = (append && forYouNextPageToken) ? '&pageToken=' + encodeURIComponent(forYouNextPageToken) : '';
       try {
-        var res = await fetch('/api/search?q=' + encodeURIComponent(baseQuery) + '&level=' + encodeURIComponent(levelParam) + '&max=12' + tokenParam);
+        var res = await fetch('/api/search?q=' + encodeURIComponent(baseQuery) + '&level=' + encodeURIComponent(levelParam) + '&duration=short&max=12' + tokenParam);
         if (res.ok && (res.headers.get('content-type') || '').indexOf('application/json') !== -1) {
           var data = await res.json();
           if (Array.isArray(data.videos) && data.videos.length > 0) {
@@ -1209,6 +1257,7 @@
         '</div><p class="text-xs font-bold mt-0.5" style="color: var(--muted);">' + forYouSub + '</p></div>' +
         '<div class="flex flex-wrap items-center gap-1.5">' + levelBtns +
         '<button onclick="state.recSeed++; forYouResults=[]; forYouNextPageToken=\'\'; fetchForYouYouTube(false); saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>' +
+        '<button onclick="openLevelGuide()" title="Video Level Guide" aria-label="Video Level Guide" class="choco-btn-soft p-1.5 flex items-center justify-center">' + ICONS.note(16) + '</button>' +
         '</div></div>' +
         '<div id="for-you-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">' +
         recList.map(renderVideoCard).join('') + '</div>' +
@@ -1411,6 +1460,18 @@
 
     function closeWordModal() {
       var m = document.getElementById('word-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openLevelGuide() {
+      var m = document.getElementById('level-guide-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeLevelGuide() {
+      var m = document.getElementById('level-guide-modal');
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
