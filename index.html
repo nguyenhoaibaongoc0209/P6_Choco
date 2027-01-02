@@ -1846,7 +1846,7 @@
         return '<button type="button" onclick="insertTargetWord(\'' + w.replace(/'/g, "\\'") + '\')" title="Tap to insert into your writing" class="px-3 py-1 rounded-xl text-xs font-extrabold border-2 transition-all" style="background: ' + (isUsed ? 'var(--surface)' : 'var(--note)') + '; color: var(--text); border-color: ' + (isUsed ? 'var(--primary)' : 'var(--border)') + ';">' + w + tick + '</button>';
       }).join('');
       return '<div class="sticky-note p-6 pt-8"><div class="washi-tape"></div>' +
-        '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+        '<div class="flex flex-wrap items-center gap-3 mb-2">' +
         '<h3 class="font-display text-xl font-bold">' + t('writingTitle') + '</h3>' +
         '<button type="button" onclick="pickThreeWords()" class="choco-btn-soft px-3.5 py-1.5 text-xs font-extrabold">Pick 3 words</button>' +
         '</div>' +
