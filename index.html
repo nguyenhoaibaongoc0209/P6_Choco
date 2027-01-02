@@ -402,29 +402,6 @@
     </div>
   </div>
 
-  <!-- ===== PASTE CC MODAL ===== -->
-  <div id="paste-cc-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(45, 28, 18, 0.42);" onclick="if(event.target===this) closePasteCCModal()">
-    <div class="sticky-note max-w-lg w-full p-6 pt-8">
-      <div class="washi-tape tape-3"></div>
-      <div class="flex items-start justify-between gap-2 mb-3">
-        <div>
-          <h3 class="font-display text-2xl font-bold">Copy CC from YouTube</h3>
-          <p class="text-xs font-bold" style="color: var(--muted);">Paste the transcript below — timestamps will be cleaned automatically!</p>
-        </div>
-        <button onclick="closePasteCCModal()" class="choco-btn-soft px-3 py-1.5 text-sm">✕</button>
-      </div>
-      <div class="surface-card p-3 mb-3 text-xs font-semibold" style="color: var(--muted);">
-        1. Open this video on YouTube → expand description → tap <strong>Show transcript</strong>.<br/>
-        2. Select &amp; copy the text, then paste it below.
-      </div>
-      <textarea id="paste-cc-input" rows="7" placeholder="Paste YouTube transcript here..." class="w-full p-3.5 rounded-2xl border-2 outline-none text-sm font-semibold mb-4" style="background: var(--surface); border-color: var(--border); color: var(--text);"></textarea>
-      <div class="flex justify-end gap-2.5">
-        <button onclick="closePasteCCModal()" class="choco-btn-soft px-4 py-2.5 text-sm">Cancel</button>
-        <button onclick="loadPastedCC()" class="choco-btn px-6 py-2.5 text-sm">Show CC</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     /* =========================================================
        1. CUSTOM INLINE SVG ICONS
@@ -1110,7 +1087,6 @@
       saveState();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      fetchVideoTranscript(videoId);
     }
 
     async function fetchVideoTranscript(videoId) {
@@ -1522,27 +1498,115 @@
       updateStudioDynamic();
     }
 
+    var buddyInputText = '';
+    var buddyResultHTML = '';
+
+    async function runDictionaryBuddy() {
+      var inp = document.getElementById('dict-buddy-input');
+      var raw = (inp ? inp.value : buddyInputText).trim();
+      buddyInputText = raw;
+      var out = document.getElementById('dict-buddy-result');
+      if (!raw) {
+        buddyResultHTML = '<p class="text-xs font-bold" style="color: var(--muted);">Type a word or sentence from YouTube CC above!</p>';
+        if (out) out.innerHTML = buddyResultHTML;
+        return;
+      }
+
+      if (out) out.innerHTML = '<p class="text-xs font-bold" style="color: var(--muted);">Looking up...</p>';
+      var targetLang = state.transLang || 'vi';
+      var langName = TRANS_LANG_NAMES[targetLang] || targetLang;
+      var words = raw.split(/\s+/).filter(Boolean);
+      var isSingleWord = words.length === 1;
+
+      try {
+        var transPromise = (targetLang !== 'en')
+          ? fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(raw) + '&langpair=en|' + encodeURIComponent(targetLang))
+              .then(function(r) { return r.ok ? r.json() : null; })
+              .then(function(d) { return (d && d.responseData && d.responseData.translatedText) ? d.responseData.translatedText : ''; })
+              .catch(function() { return ''; })
+          : Promise.resolve(raw);
+
+        if (isSingleWord) {
+          var clean = raw.replace(/[^a-zA-Z'-]/g, '').toLowerCase() || raw.toLowerCase();
+          var defPromise = fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(clean))
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(d) {
+              if (Array.isArray(d) && d[0] && Array.isArray(d[0].meanings) && d[0].meanings[0]) {
+                var m = d[0].meanings[0];
+                return { pos: m.partOfSpeech || 'word', def: (m.definitions && m.definitions[0]) ? m.definitions[0].definition : '' };
+              }
+              return null;
+            })
+            .catch(function() { return null; });
+
+          var results = await Promise.all([transPromise, defPromise]);
+          var transText = results[0];
+          var defInfo = results[1];
+          buddyResultHTML = '<div class="surface-card p-3.5 text-left space-y-1.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div><span class="font-display text-lg font-bold">' + clean + '</span>' +
+            (defInfo ? ' <span class="text-xs font-bold uppercase ml-1" style="color: var(--muted);">(' + defInfo.pos + ')</span>' : '') + '</div>' +
+            '<button onclick="saveBuddyWord(\'' + clean.replace(/'/g, "\\'") + '\')" class="choco-btn px-3 py-1 text-xs">Save Word</button>' +
+            '</div>' +
+            (defInfo && defInfo.def ? '<p class="text-xs font-semibold">' + defInfo.def + '</p>' : '') +
+            (transText ? '<p class="text-sm font-bold" style="color: var(--primary);">' + langName + ': ' + transText + '</p>' : '') +
+            '</div>';
+        } else {
+          var sentTrans = await transPromise;
+          var vid = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
+          var clickable = words.map(function(w) {
+            var c = w.replace(/[^a-zA-Z]/g, '').toLowerCase();
+            return c
+              ? '<span class="cc-word" onclick="openWordModal(\'' + c + '\', \'' + vid.id + '\')">' + w + '</span>'
+              : '<span class="mx-0.5">' + w + '</span>';
+          }).join(' ');
+          buddyResultHTML = '<div class="surface-card p-3.5 text-left space-y-2">' +
+            '<div class="text-[11px] font-bold uppercase" style="color: var(--muted);">Tap any word to define it:</div>' +
+            '<div class="text-base font-bold leading-relaxed">' + clickable + '</div>' +
+            (sentTrans ? '<p class="text-sm font-bold pt-1 border-t" style="border-color: var(--border); color: var(--primary);">' + langName + ': ' + sentTrans + '</p>' : '') +
+            '</div>';
+        }
+      } catch (e) {
+        buddyResultHTML = '<p class="text-xs font-bold" style="color: var(--primary);">Could not look that up right now. Try again in a moment!</p>';
+      }
+
+      var outEl = document.getElementById('dict-buddy-result');
+      if (outEl) outEl.innerHTML = buddyResultHTML;
+    }
+
+    function saveBuddyWord(word) {
+      if (word && state.learnedWords.indexOf(word) === -1) {
+        state.learnedWords.push(word);
+        saveState();
+      }
+      showToast(t('savedToast'));
+    }
+
+    function clearDictionaryBuddy() {
+      buddyInputText = '';
+      buddyResultHTML = '';
+      var inp = document.getElementById('dict-buddy-input');
+      var out = document.getElementById('dict-buddy-result');
+      if (inp) { inp.value = ''; inp.focus(); }
+      if (out) out.innerHTML = '';
+    }
+
     function buildStudioControlsHTML(video, sentIdx) {
-      var ccBg = state.showCC ? 'var(--primary-hover)' : 'var(--surface)';
-      var ccColor = state.showCC ? 'var(--primary-text)' : 'var(--text)';
-      var ccBorder = state.showCC ? 'var(--primary-hover)' : 'var(--border)';
-      var trBg = state.showTrans ? 'var(--primary-hover)' : 'var(--surface)';
-      var trColor = state.showTrans ? 'var(--primary-text)' : 'var(--text)';
-      var trBorder = state.showTrans ? 'var(--primary-hover)' : 'var(--border)';
-      var prevDisabled = sentIdx <= 0 ? 'opacity: 0.45;' : '';
-      var nextDisabled = sentIdx >= video.sentences.length - 1 ? 'opacity: 0.45;' : '';
-      return '<div class="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 border-t-2" style="border-color: var(--border); background: var(--bg);">' +
-        '<div class="flex flex-wrap items-center gap-2">' +
-        '<button onclick="openPasteCCModal()" class="choco-btn-soft px-3.5 py-2 text-xs font-extrabold inline-flex items-center gap-1.5">📋 Copy CC</button>' +
-        '<span class="font-extrabold text-sm" style="color: var(--muted);">→</span>' +
-        '<button onclick="toggleStudioCC()" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold border-2 transition-all" style="background: ' + ccBg + '; color: ' + ccColor + '; border-color: ' + ccBorder + ';">' + t('showCC') + '</button>' +
-        '<button onclick="toggleStudioTrans()" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold border-2 transition-all" style="background: ' + trBg + '; color: ' + trColor + '; border-color: ' + trBorder + ';">' + t('showTrans') + ' (' + TRANS_LANG_NAMES[state.transLang] + ')</button>' +
+      var safeVal = (buddyInputText || '').replace(/"/g, '&quot;');
+      return '<div class="p-4 sm:p-5 border-t-2 space-y-3" style="border-color: var(--border); background: var(--note);">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-2">' +
+        '<span class="font-display text-base font-bold" style="color: var(--primary);">Dictionary Buddy</span>' +
+        '<span class="text-xs font-bold" style="color: var(--muted);">Turn on YouTube CC above, then type any word or sentence here!</span>' +
         '</div>' +
-        '<div class="flex items-center gap-1.5">' +
-        '<button onclick="prevStudioSentence()" title="Previous sentence" class="choco-btn-soft px-2.5 py-1.5 text-xs" style="' + prevDisabled + '">‹</button>' +
-        '<span class="px-3 py-1 rounded-xl text-xs font-extrabold" style="background: var(--surface); color: var(--text);">' + (sentIdx + 1) + ' / ' + video.sentences.length + '</span>' +
-        '<button onclick="nextStudioSentence()" title="Next sentence" class="choco-btn-soft px-2.5 py-1.5 text-xs" style="' + nextDisabled + '">›</button>' +
-        '</div></div>';
+        '<button onclick="clearDictionaryBuddy()" class="choco-btn-soft px-3 py-1 text-xs">Clear</button>' +
+        '</div>' +
+        '<div class="flex flex-col sm:flex-row gap-2">' +
+        '<input id="dict-buddy-input" type="text" value="' + safeVal + '" oninput="buddyInputText=this.value;" onkeydown="if(event.key===\'Enter\') runDictionaryBuddy();" placeholder="Type a word or paste a sentence..." class="flex-1 px-4 py-2.5 rounded-2xl border-2 outline-none font-bold text-sm" style="background: var(--surface); border-color: var(--border); color: var(--text);" />' +
+        '<button onclick="runDictionaryBuddy()" class="choco-btn px-5 py-2.5 text-sm whitespace-nowrap">Define & Translate</button>' +
+        '</div>' +
+        '<div id="dict-buddy-result">' + buddyResultHTML + '</div>' +
+        '</div>';
     }
 
     function buildStudioCCHTML(video, currentSent) {
@@ -1626,11 +1690,11 @@
       var switcherEl = document.getElementById('studio-switcher');
       if (switcherEl) switcherEl.innerHTML = buildStudioSwitcherHTML(focus);
 
-      var controlsEl = document.getElementById('studio-controls');
-      if (controlsEl) controlsEl.innerHTML = buildStudioControlsHTML(video, sentIdx);
-
-      var ccEl = document.getElementById('studio-cc');
-      if (ccEl) ccEl.innerHTML = buildStudioCCHTML(video, currentSent);
+      var inpEl = document.getElementById('dict-buddy-input');
+      if (!inpEl) {
+        var controlsEl = document.getElementById('studio-controls');
+        if (controlsEl) controlsEl.innerHTML = buildStudioControlsHTML(video, sentIdx);
+      }
 
       var secEl = document.getElementById('studio-section');
       if (secEl) secEl.innerHTML = buildStudioSectionHTML(video, focus);
@@ -1669,12 +1733,11 @@
         '<div class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0" style="background: var(--note); color: var(--primary); border: 2px solid var(--border);">' + ICONS.mic(18) + '</div>' +
         '<div class="text-sm">' +
         '<span class="font-display font-bold mr-2" style="color: var(--primary);">Try Shadowing:</span>' +
-        '<span class="font-semibold" style="color: var(--text);">Listen to one sentence → pause → read the CC out loud with the speaker’s rhythm!</span>' +
+        '<span class="font-semibold" style="color: var(--text);">Turn on CC in the YouTube player → pause after a sentence → read it out loud, and type tricky words into Dictionary Buddy below!</span>' +
         '</div></div>' +
         '<div class="sticky-note overflow-hidden">' +
         '<div id="studio-player-wrap" class="relative aspect-video max-h-[420px] w-full bg-black">' + playerHtml + '</div>' +
-        '<div id="studio-controls">' + buildStudioControlsHTML(video, sentIdx) + '</div>' +
-        '<div id="studio-cc">' + buildStudioCCHTML(video, currentSent) + '</div></div>' +
+        '<div id="studio-controls">' + buildStudioControlsHTML(video, sentIdx) + '</div></div>' +
         '<div id="studio-section" class="space-y-6">' + buildStudioSectionHTML(video, focus) + '</div></div>';
     }
 
