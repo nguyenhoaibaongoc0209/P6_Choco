@@ -1113,11 +1113,17 @@
       var baseQuery = picked;
       var levelParam = activeFyLv === 'All' ? '' : activeFyLv;
       var tokenParam = (append && forYouNextPageToken) ? '&pageToken=' + encodeURIComponent(forYouNextPageToken) : '';
+      var fyError = '';
       try {
-        var res = await fetch('/api/search?q=' + encodeURIComponent(baseQuery) + '&level=' + encodeURIComponent(levelParam) + '&duration=short&max=12' + tokenParam);
-        if (res.ok && (res.headers.get('content-type') || '').indexOf('application/json') !== -1) {
+        var res = await fetch('/api/search?q=' + encodeURIComponent(baseQuery) + '&level=' + encodeURIComponent(levelParam) + '&duration=medium&max=12' + tokenParam);
+        var contentType = res.headers.get('content-type') || '';
+        if (contentType.indexOf('application/json') === -1) {
+          fyError = 'API returned non-JSON response. Make sure worker-v4.js is deployed at /api/search.';
+        } else {
           var data = await res.json();
-          if (Array.isArray(data.videos) && data.videos.length > 0) {
+          if (!res.ok || data.error) {
+            fyError = data.error || ('YouTube API error (' + res.status + ')');
+          } else if (Array.isArray(data.videos) && data.videos.length > 0) {
             if (append) {
               var existingIds = {};
               forYouResults.forEach(function(v) { existingIds[v.id] = true; });
@@ -1128,16 +1134,22 @@
               forYouResults = data.videos;
             }
             forYouNextPageToken = data.nextPageToken || '';
+          } else if (!append) {
+            fyError = 'No videos found for "' + baseQuery + '" (4–20 min). Try clicking Shuffle!';
           }
         }
       } catch (e) {
-        // Worker unavailable locally
+        fyError = 'Could not reach /api/search: ' + (e.message || 'Network error');
       }
       isLoadingForYou = false;
       if (state.tab === 'videos' && state.videosView === 'recommended') {
         var grid = document.getElementById('for-you-grid');
-        if (grid && forYouResults.length > 0) {
-          grid.innerHTML = forYouResults.map(renderVideoCard).join('');
+        if (grid) {
+          if (forYouResults.length > 0) {
+            grid.innerHTML = forYouResults.map(renderVideoCard).join('');
+          } else if (fyError) {
+            grid.innerHTML = '<div class="col-span-full surface-card p-5 text-center text-sm font-bold" style="color: var(--primary);">' + fyError + '</div>';
+          }
         }
         var loadMoreWrap = document.getElementById('for-you-load-more');
         if (loadMoreWrap) {
