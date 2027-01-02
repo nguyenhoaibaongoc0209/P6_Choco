@@ -798,6 +798,7 @@
       transLang: 'vi',
       level: 'A2',
       forYouLevel: null,
+      forYouDuration: 'medium',
       videoFilter: 'All',
       videosView: 'recommended',
       searchQuery: '',
@@ -879,6 +880,15 @@
       showToast('For you reset to Educational picks!');
       render();
       fetchForYouYouTube();
+    }
+
+    function toggleForYouDuration() {
+      state.forYouDuration = (state.forYouDuration === 'any') ? 'medium' : 'any';
+      forYouResults = [];
+      forYouNextPageToken = '';
+      saveState();
+      render();
+      fetchForYouYouTube(false);
     }
 
     function navigate(tab, homeSub) {
@@ -1115,7 +1125,8 @@
       var tokenParam = (append && forYouNextPageToken) ? '&pageToken=' + encodeURIComponent(forYouNextPageToken) : '';
       var fyError = '';
       try {
-        var res = await fetch('/api/search?q=' + encodeURIComponent(baseQuery) + '&level=' + encodeURIComponent(levelParam) + '&duration=medium&max=12' + tokenParam);
+        var durParam = state.forYouDuration || 'medium';
+        var res = await fetch('/api/search?q=' + encodeURIComponent(baseQuery) + '&level=' + encodeURIComponent(levelParam) + '&duration=' + encodeURIComponent(durParam) + '&max=12' + tokenParam);
         var contentType = res.headers.get('content-type') || '';
         if (contentType.indexOf('application/json') === -1) {
           fyError = 'API returned non-JSON response. Make sure worker-v4.js is deployed at /api/search.';
@@ -1135,7 +1146,7 @@
             }
             forYouNextPageToken = data.nextPageToken || '';
           } else if (!append) {
-            fyError = 'No videos found for "' + baseQuery + '" (4–20 min). Try clicking Shuffle!';
+            fyError = 'No videos found for "' + baseQuery + '"' + (durParam === 'medium' ? ' (4–20 min)' : '') + '. Try clicking Shuffle!';
           }
         }
       } catch (e) {
@@ -1261,11 +1272,19 @@
         ? '<button onclick="fetchForYouYouTube(true)" class="choco-btn px-6 py-2.5 text-sm">Load More Videos</button>'
         : '';
 
+      var isAnyDur = state.forYouDuration === 'any';
+      var durBtnStyle = isAnyDur
+        ? 'background: var(--primary-hover); color: var(--primary-text); border-color: var(--primary-hover);'
+        : 'background: var(--surface); color: var(--text); border-color: var(--border);';
+      var durBtnLabel = isAnyDur ? 'Any length' : '4–20 min';
+      var durToggleBtn = '<button onclick="toggleForYouDuration()" title="Toggle video length filter" class="px-2.5 py-1 rounded-xl text-xs font-extrabold border-2 transition-all" style="' + durBtnStyle + '">' + durBtnLabel + '</button>';
+
       return '<div>' + topToggle +
         '<div class="sticky-note p-5 pt-7 mb-6"><div class="washi-tape tape-2"></div>' +
         '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
         '<div><div class="flex flex-wrap items-center gap-2">' +
         '<h2 class="font-display text-xl sm:text-2xl font-bold">' + forYouHeading + '</h2>' +
+        durToggleBtn +
         '</div><p class="text-xs font-bold mt-0.5" style="color: var(--muted);">' + forYouSub + '</p></div>' +
         '<div class="flex flex-wrap items-center gap-1.5">' + levelBtns +
         '<button onclick="state.recSeed++; forYouResults=[]; forYouNextPageToken=\'\'; fetchForYouYouTube(false); saveState(); render();" class="choco-btn-soft px-3 py-1.5 text-xs">Shuffle</button>' +
