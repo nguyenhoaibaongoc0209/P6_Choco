@@ -81,12 +81,12 @@ export default {
       }
     }
 
-    // 2) /api/transcript — Free YouTube English caption fetcher
+    // 2) /api/transcript — Free YouTube English caption fetcher (supports JSON3 and XML fallback)
     if (url.pathname === '/api/transcript') {
       const videoId = (url.searchParams.get('id') || '').trim();
       if (!videoId) {
         return new Response(
-          JSON.stringify({ error: 'Missing video id parameter.' }),
+          JSON.stringify({ error: 'Missing video id parameter.', segments: [] }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -94,14 +94,14 @@ export default {
       try {
         const watchRes = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
           headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
             'Accept-Language': 'en-US,en;q=0.9',
           },
         });
 
         if (!watchRes.ok) {
           return new Response(
-            JSON.stringify({ error: `Could not load video page (${watchRes.status}).`, segments: [] }),
+            JSON.stringify({ error: `Could not load video page (${watchRes.status}). Turn on CC inside the YouTube player!`, segments: [] }),
             { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
@@ -110,7 +110,7 @@ export default {
         const match = html.match(/"captionTracks":\s*(\[.*?\])/);
         if (!match) {
           return new Response(
-            JSON.stringify({ error: 'No captions found for this video.', segments: [] }),
+            JSON.stringify({ error: 'No public caption track found. You can still turn on CC inside the YouTube player.', segments: [] }),
             { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
@@ -125,7 +125,6 @@ export default {
           );
         }
 
-        // Prefer English manual captions, then any English track, then the first available track
         const track =
           tracks.find((t) => t.languageCode === 'en' && t.kind !== 'asr') ||
           tracks.find((t) => t.languageCode && t.languageCode.startsWith('en')) ||
@@ -138,44 +137,73 @@ export default {
           );
         }
 
-        const capUrl = track.baseUrl + '&fmt=json3';
-        const capRes = await fetch(capUrl);
-        if (!capRes.ok) {
+        const capUrl = track.baseUrl.includes('fmt=') ? track.baseUrl : track.baseUrl + '&fmt=json3';
+        const capRes = await fetch(capUrl, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          },
+        });
+
+        const rawText = capRes.ok ? await capRes.text() : '';
+        if (!rawText || !rawText.trim()) {
           return new Response(
-            JSON.stringify({ error: 'Could not download captions.', segments: [] }),
+            JSON.stringify({ error: 'YouTube returned empty captions from this server. Turn on CC directly inside the video player!', segments: [] }),
             { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
 
-        const capData = await capRes.json();
-        const segments = (capData.events || [])
-          .filter((ev) => Array.isArray(ev.segs) && ev.segs.length > 0)
-          .map((ev) => {
-            const text = ev.segs
-              .map((s) => s.utf8 || '')
-              .join('')
-              .replace(/\s+/g, ' ')
-              .trim();
-            return {
+        let segments = [];
+        if (rawText.trim().startsWith('{')) {
+          const capData = JSON.parse(rawText);
+          segments = (capData.events || [])
+            .filter((ev) => Array.isArray(ev.segs) && ev.segs.length > 0)
+            .map((ev) => ({
               start: (ev.tStartMs || 0) / 1000,
               dur: (ev.dDurationMs || 2500) / 1000,
-              text,
-            };
-          })
-          .filter((s) => s.text.length > 0);
+              text: ev.segs.map((s) => s.utf8 || '').join('').replace(/\s+/g, ' ').trim(),
+            }))
+            .filter((s) => s.text.length > 0);
+        } else if (rawText.includes('<text')) {
+          const regex = /<text[^>]*start="([^"]+)"[^>]*dur="([^"]*)"[^>]*>([\s\S]*?)<\/text>/g;
+          let m;
+          while ((m = regex.exec(rawText)) !== null) {
+            const decoded = m[3]
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'")
+              .replace(/<[^>]+>/g, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (decoded) {
+              segments.push({
+                start: parseFloat(m[1]) || 0,
+                dur: parseFloat(m[2]) || 2.5,
+                text: decoded,
+              });
+            }
+          }
+        }
+
+        if (segments.length === 0) {
+          return new Response(
+            JSON.stringify({ error: 'No captions could be read for this video. Turn on CC inside the YouTube player!', segments: [] }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
 
         return new Response(JSON.stringify({ segments }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       } catch (err) {
         return new Response(
-          JSON.stringify({ error: err.message || 'Transcript fetch failed.', segments: [] }),
+          JSON.stringify({ error: 'Captions unavailable here. Turn on CC inside the YouTube player!', segments: [] }),
           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
     }
 
-    // All other requests serve your static assets (index.html, etc.)
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
