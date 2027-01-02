@@ -2248,6 +2248,11 @@
       var draftLower = (state.writingDraft || '').toLowerCase();
       var actuallyUsed = state.chosenWords.filter(function(w) { return draftLower.indexOf(w.toLowerCase()) !== -1; });
       if (actuallyUsed.length) markWordsAsUsed(actuallyUsed);
+      // Reset the writing exercise so the user doesn't have to manually unpick words
+      // (used words stay ticked ✓ in learnedWords/usedWords)
+      state.chosenWords = [];
+      state.writingDraft = '';
+      state.writingFeedback = '';
       saveState();
       showToast(t('stampEarned'));
       render();
