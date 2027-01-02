@@ -1542,6 +1542,13 @@
           var results = await Promise.all([transPromise, defPromise]);
           var transText = results[0];
           var defInfo = results[1];
+          window._lastBuddyWord = {
+            word: clean,
+            pos: defInfo ? defInfo.pos : 'vocab',
+            def: defInfo && defInfo.def ? defInfo.def : 'Saved from Dictionary Buddy.',
+            trans: {}
+          };
+          if (transText) window._lastBuddyWord.trans[targetLang] = transText;
           buddyResultHTML = '<div class="surface-card p-3.5 text-left space-y-1.5">' +
             '<div class="flex flex-wrap items-center justify-between gap-2">' +
             '<div><span class="font-display text-lg font-bold">' + clean + '</span>' +
@@ -1575,10 +1582,25 @@
     }
 
     function saveBuddyWord(word) {
-      if (word && state.learnedWords.indexOf(word) === -1) {
+      if (!word) return;
+      if (state.learnedWords.indexOf(word) === -1) {
         state.learnedWords.push(word);
-        saveState();
       }
+      // Also add it right into the active video's Vocabulary list so it appears immediately!
+      var vid = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
+      if (!Array.isArray(vid.vocab)) vid.vocab = [];
+      var exists = vid.vocab.some(function(item) { return item.word.toLowerCase() === word.toLowerCase(); });
+      if (!exists) {
+        var info = (window._lastBuddyWord && window._lastBuddyWord.word === word)
+          ? window._lastBuddyWord
+          : { word: word, pos: 'vocab', def: 'Saved from Dictionary Buddy.', trans: {} };
+        vid.vocab.push(info);
+      }
+      if (state.chosenWords.indexOf(word) === -1 && state.chosenWords.length < 5) {
+        state.chosenWords.push(word);
+      }
+      saveState();
+      updateStudioDynamic();
       showToast(t('savedToast'));
     }
 
@@ -1662,7 +1684,7 @@
         }).join('');
         var grammar = video.grammar || { pattern: 'Key expression', desc: 'Listen carefully for repeated phrases.', example: video.title };
         return '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
-          '<div class="sticky-note p-6 pt-8"><div class="washi-tape"></div><h3 class="font-display text-xl font-bold mb-4">' + t('vocabTitle') + '</h3><div class="space-y-3">' + (vocabItems || '<p class="text-sm font-bold" style="color: var(--muted);">Tap words in CC to save vocabulary from this video.</p>') + '</div></div>' +
+          '<div class="sticky-note p-6 pt-8"><div class="washi-tape"></div><h3 class="font-display text-xl font-bold mb-4">' + t('vocabTitle') + '</h3><div class="space-y-3">' + (vocabItems || '<p class="text-sm font-bold" style="color: var(--muted);">Save words from Dictionary Buddy above to see them here!</p>') + '</div></div>' +
           '<div class="sticky-note p-6 pt-8"><div class="washi-tape tape-3"></div><h3 class="font-display text-xl font-bold mb-4">' + t('grammarTitle') + '</h3>' +
           '<div class="surface-card p-4 mb-4"><div class="font-display text-lg font-bold" style="color: var(--primary);">' + grammar.pattern + '</div><p class="text-sm font-semibold mt-1">' + grammar.desc + '</p></div>' +
           '<div class="p-4 rounded-2xl border-2 border-dashed" style="border-color: var(--border); background: var(--bg);"><div class="text-xs font-extrabold uppercase mb-1" style="color: var(--muted);">Example</div><p class="text-base font-bold">' + grammar.example + '</p></div></div></div>' +
@@ -2078,9 +2100,26 @@
     }
 
     function saveWordFromModal() {
-      if (currentModalWord && state.learnedWords.indexOf(currentModalWord) === -1) {
-        state.learnedWords.push(currentModalWord);
+      if (currentModalWord) {
+        if (state.learnedWords.indexOf(currentModalWord) === -1) {
+          state.learnedWords.push(currentModalWord);
+        }
+        var vid = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
+        if (!Array.isArray(vid.vocab)) vid.vocab = [];
+        var exists = vid.vocab.some(function(item) { return item.word.toLowerCase() === currentModalWord.toLowerCase(); });
+        if (!exists) {
+          vid.vocab.push({
+            word: currentModalWord,
+            pos: document.getElementById('modal-pos').textContent || 'vocab',
+            def: document.getElementById('modal-def').textContent || '',
+            trans: {}
+          });
+        }
+        if (state.chosenWords.indexOf(currentModalWord) === -1 && state.chosenWords.length < 5) {
+          state.chosenWords.push(currentModalWord);
+        }
         saveState();
+        if (state.tab === 'studio') updateStudioDynamic();
       }
       closeWordModal();
       showToast(t('savedToast'));
