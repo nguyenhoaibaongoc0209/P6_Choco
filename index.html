@@ -908,6 +908,7 @@
     }
 
     function navigate(tab, homeSub) {
+      if (tab !== 'studio') activeRenderedVideoId = null;
       state.tab = tab;
       if (tab === 'home') state.homeSub = homeSub || null;
       saveState();
@@ -1095,7 +1096,7 @@
       if (transcriptStatus[videoId] === 'loading' || transcriptStatus[videoId] === 'loaded') return;
 
       transcriptStatus[videoId] = 'loading';
-      if (state.tab === 'studio' && state.activeVideoId === videoId) render();
+      if (state.tab === 'studio' && state.activeVideoId === videoId) updateStudioDynamic();
 
       try {
         var res = await fetch('/api/transcript?id=' + encodeURIComponent(videoId));
@@ -1151,7 +1152,7 @@
             sentenceTransCache[cacheKey] = translated;
             if (!sent.trans) sent.trans = {};
             sent.trans[targetLang] = translated;
-            if (state.tab === 'studio' && state.activeVideoId === vid.id) render();
+            if (state.tab === 'studio' && state.activeVideoId === vid.id) updateStudioDynamic();
           }
         }
       } catch (e) {}
@@ -1391,97 +1392,79 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderStudio() {
-      var video = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
-      var sentIdx = Math.min(state.sentenceIdx, Math.max(0, video.sentences.length - 1));
-      var currentSent = video.sentences[sentIdx] || { en: 'Tap CC to follow along.', trans: { vi: 'Nhấn CC để theo dõi.' } };
+    var activeRenderedVideoId = null;
+
+    function toggleStudioCC() {
+      state.showCC = !state.showCC;
+      saveState();
+      updateStudioDynamic();
+    }
+
+    function toggleStudioTrans() {
+      state.showTrans = !state.showTrans;
+      saveState();
+      updateStudioDynamic();
+      if (state.showTrans) translateActiveSentence();
+    }
+
+    function switchStudioSkill(skillId) {
+      if (skillId === 'speaking') skillId = 'reading';
+      state.studioFocusSkill = skillId;
+      saveState();
+      updateStudioDynamic();
+    }
+
+    function buildStudioControlsHTML(video, sentIdx) {
+      var ccBg = state.showCC ? 'var(--primary-hover)' : 'var(--note)';
+      var ccColor = state.showCC ? 'var(--primary-text)' : 'var(--text)';
+      var trBg = state.showTrans ? 'var(--primary-hover)' : 'var(--note)';
+      var trColor = state.showTrans ? 'var(--primary-text)' : 'var(--text)';
+      return '<div class="flex gap-2 pointer-events-auto">' +
+        '<button onclick="toggleStudioCC()" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ' + ccBg + '; color: ' + ccColor + ';">' + t('showCC') + '</button>' +
+        '<button onclick="toggleStudioTrans()" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ' + trBg + '; color: ' + trColor + ';">' + t('showTrans') + ' (' + TRANS_LANG_NAMES[state.transLang] + ')</button>' +
+        '</div><span class="px-3 py-1.5 rounded-xl text-xs font-extrabold" style="background: rgba(45,28,18,0.72); color: #fff;">' + (sentIdx + 1) + ' / ' + video.sentences.length + '</span>';
+    }
+
+    function buildStudioCCHTML(video, currentSent) {
+      if (!state.showCC) return '';
       var words = currentSent.en.split(' ');
       var transText = (currentSent.trans && currentSent.trans[state.transLang])
         ? currentSent.trans[state.transLang]
         : (state.transLang === 'en' ? currentSent.en : 'Translating...');
-      var focus = state.studioFocusSkill || 'reading';
+      var wordSpans = words.map(function(w) {
+        var clean = w.replace(/[^a-zA-Z]/g, '').toLowerCase();
+        return '<span class="cc-word" onclick="openWordModal(\'' + clean + '\', \'' + video.id + '\')">' + w + '</span>';
+      }).join(' ');
+      var transHtml = state.showTrans
+        ? '<p class="text-sm font-bold mt-2" style="color: var(--primary);">' + transText + '</p>'
+        : '';
+      var capStatus = transcriptStatus[video.id];
+      var capNote = (video.videoUrl && capStatus && capStatus !== 'loaded')
+        ? '<p class="text-xs font-bold mb-2" style="color: var(--muted);">' + (capStatus === 'loading' ? 'Loading English captions...' : capStatus) + '</p>'
+        : '';
+      return '<div class="p-5 text-center border-t-2" style="border-color: var(--border); background: var(--note);">' +
+        capNote +
+        '<div class="text-lg sm:text-xl font-bold leading-relaxed mb-1">' + wordSpans + '</div>' + transHtml + '</div>';
+    }
 
+    function buildStudioSwitcherHTML(focus) {
       var studioSkills = [
         { id: 'reading', name: 'Watch & CC', icon: 'translate' },
-        { id: 'speaking', name: 'Shadowing', icon: 'mic' },
         { id: 'vocab', name: 'Vocab & Grammar', icon: 'sparkles' },
         { id: 'writing', name: 'Write', icon: 'pencil' }
       ];
-
-      var switcherHtml = studioSkills.map(function(s) {
-        return '<button onclick="openSoloSkill(\'' + s.id + '\')" class="ribbon-btn ' + (focus === s.id ? 'active' : '') + ' px-4 py-2.5 text-sm font-display font-bold flex items-center gap-2">' +
+      return studioSkills.map(function(s) {
+        return '<button onclick="switchStudioSkill(\'' + s.id + '\')" class="ribbon-btn ' + (focus === s.id ? 'active' : '') + ' px-4 py-2.5 text-sm font-display font-bold flex items-center gap-2">' +
           ICONS[s.icon](20) + '<span>' + s.name + '</span></button>';
       }).join('');
+    }
 
-      var playerHtml = video.videoUrl
-        ? '<iframe src="' + video.videoUrl + '" title="' + video.title.replace(/"/g, '&quot;') + '" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-        : thumbSVG(video.variant || 0, video.title);
-
-      var ccHtml = '';
-      if (state.showCC) {
-        var wordSpans = words.map(function(w) {
-          var clean = w.replace(/[^a-zA-Z]/g, '').toLowerCase();
-          return '<span class="cc-word" onclick="openWordModal(\'' + clean + '\', \'' + video.id + '\')">' + w + '</span>';
-        }).join(' ');
-        var transHtml = state.showTrans
-          ? '<p class="text-sm font-bold mt-2" style="color: var(--primary);">' + transText + '</p>'
-          : '';
-        var capStatus = transcriptStatus[video.id];
-        var capNote = (video.videoUrl && capStatus && capStatus !== 'loaded')
-          ? '<p class="text-xs font-bold mb-2" style="color: var(--muted);">' + (capStatus === 'loading' ? 'Loading English captions...' : capStatus) + '</p>'
-          : '';
-        ccHtml = '<div class="p-5 text-center border-t-2" style="border-color: var(--border); background: var(--note);">' +
-          capNote +
-          '<div class="text-lg sm:text-xl font-bold leading-relaxed mb-1">' + wordSpans + '</div>' + transHtml + '</div>';
+    function buildStudioSectionHTML(video, focus) {
+      if (focus === 'reading') {
+        return '<div class="flex justify-end"><button onclick="switchStudioSkill(\'vocab\')" class="choco-btn px-6 py-2.5 text-sm">Next: Vocab & Grammar →</button></div>';
       }
 
-      var sectionHtml = '';
-      if (focus === 'reading') {
-        sectionHtml = '<div class="flex justify-end"><button onclick="openSoloSkill(\'speaking\')" class="choco-btn px-6 py-2.5 text-sm">Next: Shadowing →</button></div>';
-      } else if (focus === 'speaking') {
-        var micBtnLabel = state.micActive ? 'Stop Listening' : t('micPractice');
-        var micFeedbackHtml = '';
-        if (state.micActive || micTranscript || micStatus) {
-          var targetWords = currentSent.en.split(/\s+/);
-          var spokenClean = (micTranscript || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
-          var spokenSet = {};
-          spokenClean.forEach(function(w) { spokenSet[w] = true; });
-          var matchedCount = 0;
-          var compareSpans = targetWords.map(function(rawWord) {
-            var clean = rawWord.toLowerCase().replace(/[^a-z0-9']/g, '');
-            var isMatch = clean && spokenSet[clean];
-            if (isMatch) matchedCount++;
-            var colorStyle = isMatch
-              ? 'background: #DCE8D5; color: #2D3E26; border-radius: 8px; padding: 2px 6px;'
-              : (micTranscript ? 'opacity: 0.55; padding: 2px 4px;' : 'padding: 2px 4px;');
-            return '<span style="' + colorStyle + '">' + rawWord + '</span>';
-          }).join(' ');
-          var totalClean = targetWords.filter(function(w) { return w.replace(/[^a-z0-9']/gi, '').length > 0; }).length;
-          var scoreText = micTranscript && totalClean > 0 ? Math.round((matchedCount / totalClean) * 100) + '% matched' : '';
-          micFeedbackHtml = '<div class="mt-4 surface-card p-4 space-y-2">' +
-            '<div class="flex items-center justify-between gap-2">' +
-            '<span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--muted);">' + (state.micActive ? 'Listening...' : 'Your Pronunciation Check') + '</span>' +
-            (scoreText ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold" style="background: var(--primary); color: var(--primary-text);">' + scoreText + '</span>' : '') +
-            '</div>' +
-            '<div class="text-sm font-bold" style="color: var(--text);">You said: <span style="color: var(--primary);">' + (micTranscript || micStatus || 'Speak the sentence out loud...') + '</span></div>' +
-            '<div class="text-sm font-semibold leading-relaxed pt-1 border-t" style="border-color: var(--border);">' + compareSpans + '</div>' +
-            '</div>';
-        }
-        sectionHtml = '<div class="sticky-note p-6 pt-8"><div class="washi-tape tape-2"></div>' +
-          '<div class="flex flex-wrap items-center justify-between gap-4">' +
-          '<div class="flex items-center gap-3">' +
-          '<div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: var(--surface); color: var(--primary);">' + ICONS.mic(24) + '</div>' +
-          '<div><h3 class="font-display text-xl font-bold">' + t('shadowMode') + '</h3>' +
-          '<p class="text-xs font-bold" style="color: var(--muted);">Auto-pauses after each sentence (' + (sentIdx + 1) + '/' + video.sentences.length + ')</p></div></div>' +
-          '<div class="flex flex-wrap items-center gap-2.5">' +
-          '<button onclick="toggleMicPractice()" title="' + micBtnLabel + '" aria-label="' + micBtnLabel + '" class="choco-btn-soft w-11 h-11 flex items-center justify-center" style="' + (state.micActive ? 'background: var(--primary); color: var(--primary-text); border-color: var(--primary);' : '') + '">' + ICONS.mic(20) + '</button>' +
-          '<button onclick="showToast(\'Replaying sentence...\')" title="' + t('repeat') + '" aria-label="' + t('repeat') + '" class="choco-btn-soft w-11 h-11 flex items-center justify-center">' + ICONS.repeat(20) + '</button>' +
-          '<button onclick="playRecordedVoice()" title="Listen to your voice" aria-label="Listen to your voice" class="choco-btn-soft w-11 h-11 flex items-center justify-center" style="' + (recordedAudioUrl ? '' : 'opacity: 0.45;') + '">' + ICONS.voicePlay(20) + '</button>' +
-          '<button onclick="nextSentence(\'' + video.id + '\')" title="' + t('playNext') + '" aria-label="' + t('playNext') + '" class="choco-btn w-11 h-11 flex items-center justify-center">' + ICONS.play(20) + '</button>' +
-          '</div></div>' +
-          micFeedbackHtml +
-          '<div class="flex justify-end mt-4 pt-4 border-t-2" style="border-color: var(--border);"><button onclick="openSoloSkill(\'vocab\')" class="choco-btn px-6 py-2.5 text-sm">Next: Vocab & Grammar →</button></div></div>';
-      } else if (focus === 'vocab' || focus === 'grammar') {
+      if (focus === 'vocab' || focus === 'grammar') {
         var vocabItems = (video.vocab || []).map(function(item) {
           var chosen = state.chosenWords.indexOf(item.word) !== -1;
           var known = !!state.knownWords[item.word];
@@ -1494,37 +1477,87 @@
             '</div></div>';
         }).join('');
         var grammar = video.grammar || { pattern: 'Key expression', desc: 'Listen carefully for repeated phrases.', example: video.title };
-        sectionHtml = '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
+        return '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
           '<div class="sticky-note p-6 pt-8"><div class="washi-tape"></div><h3 class="font-display text-xl font-bold mb-4">' + t('vocabTitle') + '</h3><div class="space-y-3">' + (vocabItems || '<p class="text-sm font-bold" style="color: var(--muted);">Tap words in CC to save vocabulary from this video.</p>') + '</div></div>' +
           '<div class="sticky-note p-6 pt-8"><div class="washi-tape tape-3"></div><h3 class="font-display text-xl font-bold mb-4">' + t('grammarTitle') + '</h3>' +
           '<div class="surface-card p-4 mb-4"><div class="font-display text-lg font-bold" style="color: var(--primary);">' + grammar.pattern + '</div><p class="text-sm font-semibold mt-1">' + grammar.desc + '</p></div>' +
           '<div class="p-4 rounded-2xl border-2 border-dashed" style="border-color: var(--border); background: var(--bg);"><div class="text-xs font-extrabold uppercase mb-1" style="color: var(--muted);">Example</div><p class="text-base font-bold">' + grammar.example + '</p></div></div></div>' +
-          '<div class="flex justify-end"><button onclick="openSoloSkill(\'writing\')" class="choco-btn px-6 py-2.5 text-sm">Next: Write Your Sentences →</button></div>';
-      } else if (focus === 'writing') {
-        var fb = state.writingFeedback ? '<div class="surface-card p-3 mb-3 text-sm font-bold" style="color: var(--primary);">' + state.writingFeedback + '</div>' : '';
-        sectionHtml = '<div class="sticky-note p-6 pt-8"><div class="washi-tape"></div>' +
-          '<h3 class="font-display text-xl font-bold mb-2">' + t('writingTitle') + '</h3>' +
-          '<p class="text-xs font-bold mb-3" style="color: var(--muted);">Target words: ' + (state.chosenWords.join(', ') || 'Pick words above') + '</p>' +
-          '<textarea oninput="state.writingDraft=this.value; saveState();" rows="3" placeholder="' + t('writingPlaceholder') + '" class="w-full p-4 rounded-2xl border-2 outline-none font-semibold text-sm mb-3" style="background: var(--surface); border-color: var(--border); color: var(--text);">' + state.writingDraft + '</textarea>' +
-          fb + '<div class="flex flex-wrap gap-3">' +
-          '<button onclick="checkWriting()" class="choco-btn-soft px-5 py-2.5 text-sm">' + t('checkWriting') + '</button>' +
-          '<button onclick="completeLesson()" class="choco-btn px-6 py-2.5 text-sm flex items-center gap-2">' + ICONS.chocoStamp(18) + ' ' + t('completeLesson') + '</button>' +
-          '</div></div>';
+          '<div class="flex justify-end"><button onclick="switchStudioSkill(\'writing\')" class="choco-btn px-6 py-2.5 text-sm">Next: Write Your Sentences →</button></div>';
       }
+
+      var fb = state.writingFeedback ? '<div class="surface-card p-3.5 mb-3 text-sm font-bold whitespace-pre-line" style="color: var(--primary);">' + state.writingFeedback + '</div>' : '';
+      return '<div class="sticky-note p-6 pt-8"><div class="washi-tape"></div>' +
+        '<h3 class="font-display text-xl font-bold mb-2">' + t('writingTitle') + '</h3>' +
+        '<p class="text-xs font-bold mb-3" style="color: var(--muted);">Target words: ' + (state.chosenWords.join(', ') || 'Pick words above') + '</p>' +
+        '<textarea id="studio-writing-input" oninput="state.writingDraft=this.value; saveState();" rows="3" placeholder="' + t('writingPlaceholder') + '" class="w-full p-4 rounded-2xl border-2 outline-none font-semibold text-sm mb-3" style="background: var(--surface); border-color: var(--border); color: var(--text);">' + state.writingDraft + '</textarea>' +
+        fb + '<div class="flex flex-wrap gap-3">' +
+        '<button onclick="checkWriting()" class="choco-btn-soft px-5 py-2.5 text-sm">' + t('checkWriting') + ' & Grammar</button>' +
+        '<button onclick="completeLesson()" class="choco-btn px-6 py-2.5 text-sm flex items-center gap-2">' + ICONS.chocoStamp(18) + ' ' + t('completeLesson') + '</button>' +
+        '</div></div>';
+    }
+
+    function updateStudioDynamic() {
+      var video = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
+      var sentIdx = Math.min(state.sentenceIdx, Math.max(0, video.sentences.length - 1));
+      var currentSent = video.sentences[sentIdx] || { en: 'Tap CC to follow along.', trans: { vi: 'Nhấn CC để theo dõi.' } };
+      var focus = state.studioFocusSkill || 'reading';
+      if (focus === 'speaking') focus = 'reading';
+
+      var switcherEl = document.getElementById('studio-switcher');
+      if (switcherEl) switcherEl.innerHTML = buildStudioSwitcherHTML(focus);
+
+      var controlsEl = document.getElementById('studio-controls');
+      if (controlsEl) controlsEl.innerHTML = buildStudioControlsHTML(video, sentIdx);
+
+      var ccEl = document.getElementById('studio-cc');
+      if (ccEl) ccEl.innerHTML = buildStudioCCHTML(video, currentSent);
+
+      var secEl = document.getElementById('studio-section');
+      if (secEl) secEl.innerHTML = buildStudioSectionHTML(video, focus);
+    }
+
+    function renderStudio() {
+      var video = VIDEOS.find(function(v) { return v.id === state.activeVideoId; }) || VIDEOS[0];
+      var sentIdx = Math.min(state.sentenceIdx, Math.max(0, video.sentences.length - 1));
+      var currentSent = video.sentences[sentIdx] || { en: 'Tap CC to follow along.', trans: { vi: 'Nhấn CC để theo dõi.' } };
+      var focus = state.studioFocusSkill || 'reading';
+      if (focus === 'speaking') {
+        focus = 'reading';
+        state.studioFocusSkill = 'reading';
+      }
+
+      // If the Studio shell is already mounted for THIS EXACT video, only update dynamic parts
+      // so the YouTube iframe NEVER reloads or interrupts playback!
+      var existingPlayer = document.getElementById('studio-player-wrap');
+      if (existingPlayer && activeRenderedVideoId === video.id) {
+        updateStudioDynamic();
+        return null;
+      }
+
+      activeRenderedVideoId = video.id;
+      var playerHtml = video.videoUrl
+        ? '<iframe src="' + video.videoUrl + '" title="' + video.title.replace(/"/g, '&quot;') + '" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+        : thumbSVG(video.variant || 0, video.title);
 
       return '<div class="space-y-6">' +
         '<div class="flex flex-wrap items-center justify-between gap-3">' +
         '<div><span class="px-3 py-1 rounded-full text-xs font-extrabold mr-2" style="background: var(--primary); color: var(--primary-text);">' + (video.level || state.level) + '</span>' +
         '<span class="font-display text-2xl sm:text-3xl font-bold">' + video.title + '</span></div>' +
         '<button onclick="navigate(\'videos\')" class="choco-btn-soft px-4 py-2 text-sm flex items-center gap-1.5">' + ICONS.videos(18) + ' ' + t('videos') + '</button></div>' +
-        '<div class="flex flex-wrap gap-2 justify-center sm:justify-start">' + switcherHtml + '</div>' +
-        '<div class="sticky-note overflow-hidden"><div class="relative aspect-video max-h-[380px] w-full">' + playerHtml +
-        '<div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">' +
-        '<div class="flex gap-2 pointer-events-auto">' +
-        '<button onclick="state.showCC=!state.showCC; saveState(); render();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ' + (state.showCC ? 'var(--primary-hover)' : 'var(--note)') + '; color: ' + (state.showCC ? 'var(--primary-text)' : 'var(--text)') + ';">' + t('showCC') + '</button>' +
-        '<button onclick="state.showTrans=!state.showTrans; saveState(); render(); if(state.showTrans) translateActiveSentence();" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow" style="background: ' + (state.showTrans ? 'var(--primary-hover)' : 'var(--note)') + '; color: ' + (state.showTrans ? 'var(--primary-text)' : 'var(--text)') + ';">' + t('showTrans') + ' (' + TRANS_LANG_NAMES[state.transLang] + ')</button>' +
-        '</div><span class="px-3 py-1.5 rounded-xl text-xs font-extrabold" style="background: rgba(45,28,18,0.72); color: #fff;">' + (sentIdx + 1) + ' / ' + video.sentences.length + '</span></div></div>' +
-        ccHtml + '</div>' + sectionHtml + '</div>';
+        '<div id="studio-switcher" class="flex flex-wrap gap-2 justify-center sm:justify-start">' + buildStudioSwitcherHTML(focus) + '</div>' +
+        '<div class="surface-card px-5 py-3.5 flex flex-wrap items-center gap-3">' +
+        '<div class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0" style="background: var(--note); color: var(--primary); border: 2px solid var(--border);">' + ICONS.mic(18) + '</div>' +
+        '<div class="text-sm">' +
+        '<span class="font-display font-bold mr-2" style="color: var(--primary);">Try Shadowing:</span>' +
+        '<span class="font-semibold" style="color: var(--text);">Listen to one sentence → pause → read the CC out loud with the speaker’s rhythm!</span>' +
+        '</div></div>' +
+        '<div class="sticky-note overflow-hidden">' +
+        '<div id="studio-player-wrap" class="relative aspect-video max-h-[380px] w-full">' + playerHtml +
+        '<div id="studio-controls" class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">' +
+        buildStudioControlsHTML(video, sentIdx) +
+        '</div></div>' +
+        '<div id="studio-cc">' + buildStudioCCHTML(video, currentSent) + '</div></div>' +
+        '<div id="studio-section" class="space-y-6">' + buildStudioSectionHTML(video, focus) + '</div></div>';
     }
 
     function nextSentence(vidId) {
@@ -1693,18 +1726,55 @@
       render();
     }
 
-    function checkWriting() {
-      var txt = (state.writingDraft || '').trim().toLowerCase();
-      if (!txt) {
+    async function runGrammarCheck(text) {
+      var res = await fetch('https://api.languagetool.org/v2/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'text=' + encodeURIComponent(text) + '&language=en-US'
+      });
+      if (!res.ok) throw new Error('Grammar API error');
+      var data = await res.json();
+      return Array.isArray(data.matches) ? data.matches : [];
+    }
+
+    function formatGrammarMatches(matches) {
+      if (!matches.length) return 'Grammar: Looks clean — no issues found!';
+      var lines = matches.slice(0, 4).map(function(m) {
+        var bad = m.context && m.context.text
+          ? m.context.text.slice(m.context.offset, m.context.offset + m.context.length)
+          : '';
+        var fix = (m.replacements && m.replacements[0]) ? ' → try "' + m.replacements[0].value + '"' : '';
+        return '• ' + (bad ? '"' + bad + '": ' : '') + m.message + fix;
+      });
+      return 'Grammar tips (' + matches.length + '):\n' + lines.join('\n');
+    }
+
+    async function checkWriting() {
+      var raw = (state.writingDraft || '').trim();
+      if (!raw) {
         state.writingFeedback = 'Write a short sentence first so Choco can check it!';
-      } else {
-        var used = state.chosenWords.filter(function(w) { return txt.indexOf(w.toLowerCase()) !== -1; });
-        state.writingFeedback = used.length
-          ? 'Great job! You used: ' + used.join(', ') + '.'
-          : 'Nice effort! Try including at least one target word: ' + state.chosenWords.join(', ') + '.';
+        saveState();
+        updateStudioDynamic();
+        return;
+      }
+      var lower = raw.toLowerCase();
+      var used = state.chosenWords.filter(function(w) { return lower.indexOf(w.toLowerCase()) !== -1; });
+      var vocabMsg = used.length
+        ? 'Words used: ' + used.join(', ') + '.'
+        : 'Try including at least one target word: ' + state.chosenWords.join(', ') + '.';
+
+      state.writingFeedback = vocabMsg + '\nChecking grammar...';
+      saveState();
+      updateStudioDynamic();
+
+      try {
+        var matches = await runGrammarCheck(raw);
+        state.writingFeedback = vocabMsg + '\n' + formatGrammarMatches(matches);
+      } catch (e) {
+        state.writingFeedback = vocabMsg + '\n(Grammar check could not connect right now.)';
       }
       saveState();
-      render();
+      updateStudioDynamic();
     }
 
     function completeLesson() {
@@ -1861,7 +1931,7 @@
       var wordChips = state.learnedWords.map(function(w) {
         return '<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold" style="background: var(--surface); color: var(--text);">' + w + '</span>';
       }).join('');
-      var pfb = state.paragraphFeedback ? '<div class="surface-card p-3 mb-3 text-xs font-bold" style="color: var(--primary);">' + state.paragraphFeedback + '</div>' : '';
+      var pfb = state.paragraphFeedback ? '<div class="surface-card p-3 mb-3 text-xs font-bold whitespace-pre-line" style="color: var(--primary);">' + state.paragraphFeedback + '</div>' : '';
 
       return '<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">' +
         '<div class="lg:col-span-2 sticky-note p-6 pt-8"><div class="washi-tape"></div>' +
@@ -1878,13 +1948,27 @@
         pfb + '</div><button onclick="checkParagraph()" class="choco-btn w-full py-3 text-sm">' + t('submitParagraph') + '</button></div></div>';
     }
 
-    function checkParagraph() {
-      var txt = (state.paragraphDraft || '').trim().toLowerCase();
-      if (!txt) {
+    async function checkParagraph() {
+      var raw = (state.paragraphDraft || '').trim();
+      if (!raw) {
         state.paragraphFeedback = 'Write a short paragraph using your learned words!';
-      } else {
-        var used = state.learnedWords.filter(function(w) { return txt.indexOf(w.toLowerCase()) !== -1; });
-        state.paragraphFeedback = 'Wonderful writing! You included ' + used.length + ' of your learned words' + (used.length ? ': ' + used.join(', ') : '') + '.';
+        saveState();
+        render();
+        return;
+      }
+      var lower = raw.toLowerCase();
+      var used = state.learnedWords.filter(function(w) { return lower.indexOf(w.toLowerCase()) !== -1; });
+      var vocabMsg = 'You used ' + used.length + ' learned word' + (used.length === 1 ? '' : 's') + (used.length ? ': ' + used.join(', ') : '') + '.';
+
+      state.paragraphFeedback = vocabMsg + '\nChecking grammar...';
+      saveState();
+      render();
+
+      try {
+        var matches = await runGrammarCheck(raw);
+        state.paragraphFeedback = vocabMsg + '\n' + formatGrammarMatches(matches);
+      } catch (e) {
+        state.paragraphFeedback = vocabMsg + '\n(Grammar check could not connect right now.)';
       }
       saveState();
       render();
@@ -1943,7 +2027,10 @@
       var app = document.getElementById('app');
       if (state.tab === 'home') app.innerHTML = renderHome();
       else if (state.tab === 'videos') app.innerHTML = renderVideos();
-      else if (state.tab === 'studio') app.innerHTML = renderStudio();
+      else if (state.tab === 'studio') {
+        var studioOut = renderStudio();
+        if (studioOut !== null) app.innerHTML = studioOut;
+      }
       else if (state.tab === 'stamps') app.innerHTML = renderStamps();
       else if (state.tab === 'settings') app.innerHTML = renderSettings();
     }
