@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -793,6 +792,58 @@
       }
     ];
 
+    var GRAMMAR_BANK = {
+      A1: [
+        { pattern: 'Present Simple: Subject + V(s/es)', desc: 'Use for daily habits, routines, and simple facts.', example: 'I drink warm milk every morning. She likes cozy cafes.' },
+        { pattern: 'There is / There are + [noun]', desc: 'Say that something exists in a place.', example: 'There is a book on the desk. There are two cups of tea.' },
+        { pattern: 'Can + [base verb]', desc: 'Talk about ability or make a polite request.', example: 'Can you speak slowly, please? I can read this sentence.' },
+        { pattern: 'Adverbs of frequency: always, usually, sometimes, never', desc: 'Put these before the main verb (or after "be") to say how often.', example: 'I usually study after dinner. It is never too late to learn.' }
+      ],
+      A2: [
+        { pattern: 'Past Simple: Subject + V2 / -ed', desc: 'Talk about finished actions at a specific time in the past.', example: 'Yesterday I watched a short video and learned three new words.' },
+        { pattern: 'be going to + [base verb]', desc: 'Talk about future plans and intentions.', example: 'I am going to practice speaking for ten minutes tonight.' },
+        { pattern: 'Comparatives: -er / more + [adj] + than', desc: 'Compare two people, places, or things.', example: 'Listening every day is easier than memorizing long lists.' },
+        { pattern: 'should / shouldn’t + [base verb]', desc: 'Give friendly advice or a simple suggestion.', example: 'You should turn on CC if the speaker talks fast.' }
+      ],
+      B1: [
+        { pattern: 'Present Perfect: have/has + V3', desc: 'Connect a past experience or action to the present.', example: 'I have already saved five useful words from this video.' },
+        { pattern: 'First Conditional: If + Present, will + V', desc: 'Talk about a real possibility in the future.', example: 'If you practice shadowing daily, your rhythm will improve.' },
+        { pattern: 'used to + [base verb]', desc: 'Describe a past habit or state that is different now.', example: 'I used to translate every word, but now I guess from context.' },
+        { pattern: 'Modals of possibility: might / could + V', desc: 'Say something is possible, not certain.', example: 'This phrase might sound casual in everyday conversation.' }
+      ],
+      B2: [
+        { pattern: 'Second Conditional: If + Past, would + V', desc: 'Imagine an unreal or hypothetical situation now.', example: 'If I lived in London, I would visit a cafe every morning.' },
+        { pattern: 'Passive Voice: be + V3', desc: 'Focus on the action or object instead of who did it.', example: 'This expression is commonly used in casual podcasts.' },
+        { pattern: 'Although / Even though + [clause]', desc: 'Show contrast between two ideas in one smooth sentence.', example: 'Although the speaker talked quickly, I understood the main idea.' },
+        { pattern: 'Relative Clauses: who / which / that', desc: 'Add extra detail to a noun without starting a new sentence.', example: 'She shared a tip that really helped my pronunciation.' }
+      ],
+      C1: [
+        { pattern: 'Not only + aux + S + V, but also...', desc: 'Emphasize two connected points with inversion.', example: 'Not only does shadowing build fluency, but it also boosts confidence.' },
+        { pattern: 'Third Conditional: If + had V3, would have V3', desc: 'Reflect on a different outcome in the past.', example: 'If I had taken notes earlier, I would have remembered that idiom.' },
+        { pattern: 'Wish / If only + Past Perfect', desc: 'Express regret about something in the past.', example: 'I wish I had started listening to natural English sooner.' },
+        { pattern: 'Cleft Sentences: What + S + V + is...', desc: 'Highlight the most important part of your sentence.', example: 'What matters most is staying consistent every week.' }
+      ],
+      C2: [
+        { pattern: 'Negative Inversion: Seldom / Rarely / Little + aux + S + V', desc: 'Add literary or formal emphasis at the start of a sentence.', example: 'Seldom do we pause to notice how subtle tone can be.' },
+        { pattern: 'Inverted Conditionals: Had I / Were I / Should you...', desc: 'A sleek, formal way to replace "if".', example: 'Had I known the nuance earlier, I would have phrased it differently.' },
+        { pattern: 'Subjunctive: It is essential that + S + [base verb]', desc: 'Express necessity or recommendation in formal English.', example: 'It is essential that a learner be exposed to authentic speech.' },
+        { pattern: 'Participle Clauses: Having + V3, [main clause]', desc: 'Link two actions concisely to show sequence or cause.', example: 'Having listened to the clip twice, she caught every subtle joke.' }
+      ]
+    };
+
+    var grammarTipIdx = 0;
+
+    function getActiveGrammarTip(video) {
+      var lv = (video && video.level && GRAMMAR_BANK[video.level]) ? video.level : (GRAMMAR_BANK[state.level] ? state.level : 'A2');
+      var list = GRAMMAR_BANK[lv] || GRAMMAR_BANK.A2;
+      return { level: lv, tip: list[grammarTipIdx % list.length], total: list.length, num: (grammarTipIdx % list.length) + 1 };
+    }
+
+    function shuffleGrammarTip() {
+      grammarTipIdx++;
+      updateStudioDynamic();
+    }
+
     /* =========================================================
        4. STATE
        ========================================================= */
@@ -1492,7 +1543,7 @@
     }
 
     function switchStudioSkill(skillId) {
-      if (skillId === 'speaking') skillId = 'reading';
+      if (skillId !== 'writing') skillId = 'reading';
       state.studioFocusSkill = skillId;
       saveState();
       updateStudioDynamic();
@@ -1654,23 +1705,19 @@
     }
 
     function buildStudioSwitcherHTML(focus) {
+      var active = (focus === 'writing') ? 'writing' : 'reading';
       var studioSkills = [
         { id: 'reading', name: 'Watch & CC', icon: 'translate' },
-        { id: 'vocab', name: 'Vocab & Grammar', icon: 'sparkles' },
         { id: 'writing', name: 'Write', icon: 'pencil' }
       ];
       return studioSkills.map(function(s) {
-        return '<button onclick="switchStudioSkill(\'' + s.id + '\')" class="ribbon-btn ' + (focus === s.id ? 'active' : '') + ' px-4 py-2.5 text-sm font-display font-bold flex items-center gap-2">' +
+        return '<button onclick="switchStudioSkill(\'' + s.id + '\')" class="ribbon-btn ' + (active === s.id ? 'active' : '') + ' px-4 py-2.5 text-sm font-display font-bold flex items-center gap-2">' +
           ICONS[s.icon](20) + '<span>' + s.name + '</span></button>';
       }).join('');
     }
 
     function buildStudioSectionHTML(video, focus) {
-      if (focus === 'reading') {
-        return '<div class="flex justify-end"><button onclick="switchStudioSkill(\'vocab\')" class="choco-btn px-6 py-2.5 text-sm">Next: Vocab & Grammar →</button></div>';
-      }
-
-      if (focus === 'vocab' || focus === 'grammar') {
+      if (focus !== 'writing') {
         var vocabItems = (video.vocab || []).map(function(item) {
           var chosen = state.chosenWords.indexOf(item.word) !== -1;
           var known = !!state.knownWords[item.word];
@@ -1682,12 +1729,22 @@
             '<button onclick="markAlreadyKnow(\'' + item.word + '\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2" style="background: ' + (known ? 'var(--primary-hover)' : 'var(--note)') + '; color: ' + (known ? 'var(--primary-text)' : 'var(--text)') + '; border-color: var(--border);">' + t('alreadyKnow') + '</button>' +
             '</div></div>';
         }).join('');
-        var grammar = video.grammar || { pattern: 'Key expression', desc: 'Listen carefully for repeated phrases.', example: video.title };
+        var gData = getActiveGrammarTip(video);
+        var grammar = gData.tip;
         return '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
           '<div class="sticky-note p-6 pt-8"><div class="washi-tape"></div><h3 class="font-display text-xl font-bold mb-4">' + t('vocabTitle') + '</h3><div class="space-y-3">' + (vocabItems || '<p class="text-sm font-bold" style="color: var(--muted);">Save words from Dictionary Buddy above to see them here!</p>') + '</div></div>' +
-          '<div class="sticky-note p-6 pt-8"><div class="washi-tape tape-3"></div><h3 class="font-display text-xl font-bold mb-4">' + t('grammarTitle') + '</h3>' +
+          '<div class="sticky-note p-6 pt-8"><div class="washi-tape tape-3"></div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-4">' +
+          '<div class="flex items-center gap-2">' +
+          '<h3 class="font-display text-xl font-bold">' + t('grammarTitle') + '</h3>' +
+          '<span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold" style="background: var(--primary); color: var(--primary-text);">' + gData.level + '</span>' +
+          '</div>' +
+          '<button onclick="shuffleGrammarTip()" class="choco-btn-soft px-3 py-1 text-xs">Shuffle (' + gData.num + '/' + gData.total + ')</button>' +
+          '</div>' +
           '<div class="surface-card p-4 mb-4"><div class="font-display text-lg font-bold" style="color: var(--primary);">' + grammar.pattern + '</div><p class="text-sm font-semibold mt-1">' + grammar.desc + '</p></div>' +
-          '<div class="p-4 rounded-2xl border-2 border-dashed" style="border-color: var(--border); background: var(--bg);"><div class="text-xs font-extrabold uppercase mb-1" style="color: var(--muted);">Example</div><p class="text-base font-bold">' + grammar.example + '</p></div></div></div>' +
+          '<div class="p-4 rounded-2xl border-2 border-dashed mb-3" style="border-color: var(--border); background: var(--bg);"><div class="text-xs font-extrabold uppercase mb-1" style="color: var(--muted);">Example</div><p class="text-base font-bold">' + grammar.example + '</p></div>' +
+          '<p class="text-xs font-bold" style="color: var(--muted);">Try using this pattern in the <strong>Write</strong> tab!</p>' +
+          '</div></div>' +
           '<div class="flex justify-end"><button onclick="switchStudioSkill(\'writing\')" class="choco-btn px-6 py-2.5 text-sm">Next: Write Your Sentences →</button></div>';
       }
 
@@ -1707,7 +1764,7 @@
       var sentIdx = Math.min(state.sentenceIdx, Math.max(0, video.sentences.length - 1));
       var currentSent = video.sentences[sentIdx] || { en: 'Tap CC to follow along.', trans: { vi: 'Nhấn CC để theo dõi.' } };
       var focus = state.studioFocusSkill || 'reading';
-      if (focus === 'speaking') focus = 'reading';
+      if (focus !== 'writing') focus = 'reading';
 
       var switcherEl = document.getElementById('studio-switcher');
       if (switcherEl) switcherEl.innerHTML = buildStudioSwitcherHTML(focus);
@@ -1727,7 +1784,7 @@
       var sentIdx = Math.min(state.sentenceIdx, Math.max(0, video.sentences.length - 1));
       var currentSent = video.sentences[sentIdx] || { en: 'Tap CC to follow along.', trans: { vi: 'Nhấn CC để theo dõi.' } };
       var focus = state.studioFocusSkill || 'reading';
-      if (focus === 'speaking') {
+      if (focus !== 'writing') {
         focus = 'reading';
         state.studioFocusSkill = 'reading';
       }
